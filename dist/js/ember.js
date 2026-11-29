@@ -1726,8 +1726,18 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
   }
   // 选角色：没解锁的画成剪影，写着解锁条件；通关过就能挑周目
   let pickChar='lamp',pickCycle=0;
-  function renderChars(focusPicked=false){const detailsOpen=!!panel.querySelector?.('.journey-details')?.open;panelView='chars';if(!charOpen(pickChar))pickChar=lastChar();pickCycle=Math.min(pickCycle,Math.min(clears,4));const bar=(t,v)=>'<span class="bar"><em>'+t+'</em><i><u style="width:'+Math.round(v*100)+'%"></u></i></span>';
-    const card=id=>{const c=CHARS[id],open=charOpen(id);return'<button class="char-card'+(id===pickChar?' on':'')+(open?'':' locked')+'" data-char="'+id+'" aria-pressed="'+(id===pickChar)+'"'+(open?'':' disabled')+'><span class="portrait">'+(open?'<canvas width="240" height="240" data-idle="'+id+'" aria-label="'+c.name+'动态待机" style="width:100%;height:100%;display:block"></canvas>':'<img alt="" src="'+charPortrait(id,true)+'">')+'</span><b>'+(open?c.name:'？？？')+'</b><small class="role">'+(open?c.title:c.unlockText)+'</small>'+(open?'<span class="bars">'+bar('生命',c.hp/7)+bar('攻击',c.power)+bar('速度',c.speedK)+'</span>':'')+'</button>';};
+  function renderChars(focusPicked=false){const detailsOpen=!!panel.querySelector?.('.journey-details')?.open;panelView='chars';if(!charOpen(pickChar))pickChar=lastChar();pickCycle=Math.min(pickCycle,Math.min(clears,4));
+    const bar=(label,value)=>{
+      const percent=Math.round(value*100)+'%';
+      return '<span class="bar" role="img" aria-label="'+label+' '+percent+'"><em>'+label+'</em><i><u style="width:'+percent+'"></u></i></span>';
+    };
+    const card=id=>{
+      const c=CHARS[id],selected=id===pickChar,plate='assets/images/characters/'+id+'.webp';
+      return '<button type="button" class="char-card'+(selected?' on':'')+'" data-char="'+id+'" aria-pressed="'+selected+'">'
+        +'<span class="portrait" aria-hidden="true"><img src="'+plate+'" alt="" draggable="false"></span>'
+        +'<b>'+c.name+'</b><small class="role">'+c.title+'</small>'
+        +'<span class="bars">'+bar('生命',c.hp/7)+bar('攻击',c.power)+bar('速度',c.speedK)+'</span></button>';
+    };
     const C=CHARS[pickChar],cyc=clears?'<div class="cycle-pick"><span>周目</span>'+Array.from({length:Math.min(clears,4)+1},(_,i)=>'<button data-cycle="'+i+'"'+(i===pickCycle?' class="on"':'')+'>'+(i?'第 '+(i+1)+' 周目':'一周目')+'</button>').join('')+'<small>'+(pickCycle?'敌人更硬、出手更快，余烬也更多':'第一次的旅程')+'</small></div>':'';
     const skillRows=C.skills.map((id,i)=>'<div class="sk-row">'+artImg('sk_'+id)+'<b>'+(i+1)+' · '+SKILLS[id].name+'</b><i>'+'●'.repeat(SKILLS[id].cost)+'</i><small>'+SKILLS[id].info+'</small></div>').join('');
     panel.innerHTML='<div class="sheet wide chars"><div class="modal-head"><div><span class="chapter">新的旅程</span><h1>谁来引灯</h1></div><button class="secondary modal-close" data-back>返回 ↩</button></div><div class="modal-body"><div class="char-cards">'+Object.keys(CHARS).filter(charOpen).map(card).join('')+'</div>'
@@ -5673,12 +5683,6 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
   function drawDome(){const cx=p.x+p.w/2,by=p.y+p.h+2,k=Math.min(1,p.domeT/.5);ctx.save();ctx.translate(cx,by);ctx.globalAlpha=.3*k+.05*Math.sin(time*9);ctx.fillStyle=lg(-34,0,34,0,'#ffe6a8','#d8a858','#8a5a22');ctx.beginPath();ctx.moveTo(0,-76);ctx.bezierCurveTo(-24,-76,-27,-42,-29,-15);ctx.quadraticCurveTo(-38,-5,-40,2);ctx.lineTo(40,2);ctx.quadraticCurveTo(38,-5,29,-15);ctx.bezierCurveTo(27,-42,24,-76,0,-76);ctx.closePath();ctx.fill();
     ctx.globalAlpha=.85*k;ctx.strokeStyle='#fff1c2';ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=.6*k;circle(0,-80,4,null,'#e6c078',2);ctx.restore();addLight(cx-cam,by-36,82,'#ffd27a',.35*k);}
   // 角色头像（选角色、结算解锁用）：同一套画法，静止姿势；没解锁的画成剪影
-  const CPORT={};
-  function heroFigure(ch){const P=ch==='bell'?GH_BELL:ch==='bow'?GH_BOW:GH;shape(()=>{ctx.moveTo(-10,-22);ctx.quadraticCurveTo(-24,-20,-30,-8);ctx.quadraticCurveTo(-22,-14,-12,-15);ctx.closePath();},P.scarf,OL,1.4);if(ch==='bow')quiver();drawGhost(P,1.3,0);heroGear(ch);
-    if(ch==='bow')bowW(10,-14,1.05,0);else if(ch==='bell')hammer(11,-17,-1.1,24);else nail(11,-17,-1.2,P,28);circle(11,ch==='bow'?-14:-17,3.2,P.body,OL,1.3);}
-  function charPortrait(id,dark){const k=id+(dark?'#':'');if(CPORT[k]!=null)return CPORT[k];let u='';const keep=ctx;
-    try{const c=document.createElement('canvas');c.width=c.height=160;ctx=c.getContext('2d');ctx.translate(80,138);ctx.scale(2.35,2.35);ctx.lineCap='round';ctx.lineJoin='round';heroFigure(id);
-      if(dark){ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-in';ctx.fillStyle='#1c232c';ctx.fillRect(0,0,160,160);ctx.globalCompositeOperation='source-over';}u=c.toDataURL();}catch(e){u='';}ctx=keep;CPORT[k]=u;return u;}
   // 被锁住的魂火仍是小幽灵的同类；区域身份由容器、制服和遗物表达。
   const SOUL_FOE={prison:{cloth:'#344b5b',dark:'#182733',metal:'#a2b5bb',fire:'#9be5df'},sewers:{cloth:'#40594c',dark:'#1c3432',metal:'#91ad8a',fire:'#c0ed9b'},ramparts:{cloth:'#8b4854',dark:'#382536',metal:'#c9b998',fire:'#ffdb9d'},ossuary:{cloth:'#665274',dark:'#2e263c',metal:'#c7bccd',fire:'#dec0ff'},tower:{cloth:'#796044',dark:'#342b29',metal:'#d8b87a',fire:'#ffcf80'}};
   function foeStyle(e){return SOUL_FOE[e.biome||L.theme]||SOUL_FOE.prison;}
@@ -7084,13 +7088,12 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
   }
   // 每帧的计算 + 绘制累计 2 秒都超过 11ms（手机一帧预算的 2/3）就自动关掉光柱、雾、前景剪影，减少光源和飘尘。
   // 按实际耗时判断，不按帧间隔：iOS 省电模式之类把刷新率限在 30 帧时并不需要降特效
-  function drawCharIdles(){if(panel.hidden||panelView!=='chars')return;const keep=ctx;try{panel.querySelectorAll('canvas[data-idle]').forEach(c=>{const ch=c.dataset.idle,P=ch==='bell'?GH_BELL:ch==='bow'?GH_BOW:GH,b=Math.sin(time*2.8);ctx=c.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,240,240);ctx.save();ctx.translate(120,215);ctx.scale(3.5,3.5);oval(0,0,13-b,2,'rgba(0,0,0,.25)');ctx.translate(0,-4+b*1.6);ctx.rotate(Math.sin(time*1.4)*.025);shape(()=>{ctx.moveTo(-10,-22);ctx.bezierCurveTo(-19,-24,-24,-14+b*3,-32,-15+b*3);ctx.quadraticCurveTo(-25,-7+b*3,-12,-17);ctx.closePath();},P.scarf,OL,1.3);if(ch==='bow')quiver();drawGhost(P,time*6,0);heroGear(ch);ghostEmber(P,true);oval(-10,-18+b*.6,3.1,3.6,P.body);const a=-.94+Math.sin(time*2.8+.4)*.055,y=-18+b*.65;if(ch==='bow')bowW(12,y,-.12+b*.035,0);else if(ch==='bell')hammer(12,y,a,24);else nail(12,y,a,P,28);circle(12,y,3.3,P.body,OL,1.3);ctx.restore();});}finally{ctx=keep;}}
   let lastMenuPaint=-Infinity;
   let simAcc=0;
   function frame(now){requestAnimationFrame(frame);if(!canvas.width)resize();const raw=last?Math.min(.05,(now-last)/1000):1/60;last=now;simAcc+=raw;const t0=performance.now();let steps=0;while(simAcc>=1/60&&steps<3){step(1/60);simAcc-=1/60;steps++;}
     if(state==='menu'&&panelView==='menu'){window.EmberTitle?.paint(now);return;}
     window.EmberTitle?.unmount();
-    if((state==='menu'||paused)&&now-lastMenuPaint<32)return;lastMenuPaint=now;draw();paintTalkFace();drawCharIdles();if(state==='play'&&!paused&&settings.fx==='auto'){if(performance.now()-t0>11)slowT+=raw;else slowT=Math.max(0,slowT-raw*.5);if(slowT>2)lowFx=true;}}
+    if((state==='menu'||paused)&&now-lastMenuPaint<32)return;lastMenuPaint=now;draw();paintTalkFace();if(state==='play'&&!paused&&settings.fx==='auto'){if(performance.now()-t0>11)slowT+=raw;else slowT=Math.max(0,slowT-raw*.5);if(slowT>2)lowFx=true;}}
   async function enterLandscape(){try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch(e){}try{if(window.screen&&screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){}resize();}
   resize();
   if(preview){
