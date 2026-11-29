@@ -34,7 +34,7 @@ function node(id) {
   }));
 }
 const sandbox = {
-  document:{getElementById:node, createElement:tag => {assert.equal(tag,'canvas');return canvasNode();}, querySelectorAll:() => [], addEventListener:noop},
+  document:{getElementById:node, createElement:tag => {assert.equal(tag,'canvas');return canvasNode();}, querySelectorAll:() => [], addEventListener:(event,fn)=>listeners['document:'+event]=fn},
   innerWidth:1100, innerHeight:620, devicePixelRatio:1,
   localStorage:{getItem:k => storage[k], setItem:(k,v) => storage[k]=v, removeItem:k => {delete storage[k];}},
   addEventListener:(event,fn) => listeners[event]=fn,
@@ -949,7 +949,7 @@ test('the furnace and awakening animate without paintings and dissolve from the 
   advance(.75);assert.equal(t.sceneArt,'awaken','the slide leads into waking without another tap');
 });
 test('exploration and boss music differ, and the girl signals once with two chimes',()=>{
-  const notes=[];function FakeAudio(){this.state='running';this.currentTime=10;this.destination={};this.resume=()=>Promise.resolve();this.createBuffer=()=>({});this.createBufferSource=()=>({connect:noop,start:noop});this.createGain=()=>({gain:{setValueAtTime:noop,exponentialRampToValueAtTime:noop},connect:noop,disconnect:noop});this.createOscillator=()=>({frequency:{setValueAtTime:v=>notes.push(v),exponentialRampToValueAtTime:noop},connect:noop,start:noop,stop:noop});}
+  const notes=[];function FakeAudio(){this.state='running';this.currentTime=10;this.destination={};this.suspend=this.resume=()=>Promise.resolve();this.createBuffer=()=>({});this.createBufferSource=()=>({connect:noop,start:noop});this.createGain=()=>({gain:{setValueAtTime:noop,exponentialRampToValueAtTime:noop},connect:noop,disconnect:noop});this.createOscillator=()=>({frequency:{setValueAtTime:v=>notes.push(v),exponentialRampToValueAtTime:noop},connect:noop,start:noop,stop:noop});}
   sandbox.AudioContext=FakeAudio;t.reset();press('KeyD');release('KeyD');advance(.6);assert(notes.length>0,'exploration music starts after gesture');notes.length=0;t.loadStage(t.STAGES.findIndex(s=>s.bossKind==='brood'));t.flags.boss=true;advance(.3);assert(notes.length>=2,'boss theme has multiple layers');assert(notes.some(n=>Math.abs(n-55)<.01),'boss rhythm uses its own bass');
   t.startJourney('lamp',0);notes.length=0;
   press('KeyE');release('KeyE');press('KeyE');release('KeyE');
@@ -1144,6 +1144,36 @@ test('portrait starts playing immediately and rotation preserves the run',()=>{
 });
 test('the prologue leads straight into a playable prison with the chosen bearer',()=>{delete storage['ember:tutorial'];t.clears=0;t.startJourney('bow',2);assert.equal(t.player.char,'bow');assert.equal(t.cycle,0);assert.equal(t.talk.lines,t.TALK.prologue);finishTalk();advance(1);assert.equal(t.stage,0);assert(t.run.guided);assert.equal(t.state,'play');assert(!t.L.tutorial);const x=t.player.x;press('KeyD');advance(.25);release('KeyD');assert(t.player.x>x);});
 test('existing players keep their prologue and go straight to play too',()=>{storage['ember:tutorial']='1';t.startJourney('lamp',0);assert.equal(t.talk.lines,t.TALK.prologue);finishTalk();advance(1);assert.equal(t.stage,0);assert(!t.L.tutorial);assert.equal(t.state,'play');});
+test('cancelling at departure and leaving halfway through the prologue preserve the old journey',()=>{
+  t.showMenu();t.reset(true,'bell');const stage=stageOf('ramparts');t.loadStage(stage);
+  const old=storage['ember:save'];t.showMenu();t.renderChars();node('go').onclick();
+  assert(nodes.panel.innerHTML.includes('确认开始新旅程'));assert.equal(storage['ember:save'],old);
+  node('keep-journey').onclick();assert(nodes.panel.innerHTML.includes('谁来引灯'));assert.equal(storage['ember:save'],old);
+  node('go').onclick();node('replace-journey').onclick();press('KeyE');press('KeyE');
+  assert(t.talk.i>0);listeners.pagehide();node('prologue-exit').onclick();advance(1);
+  assert.equal(t.state,'menu');assert.equal(storage['ember:save'],old);
+  t.continueRun();assert.equal(t.stage,stage);assert.equal(t.player.char,'bell');
+});
+test('pausing or abandoning the prologue fade cannot replace the old save',()=>{
+  t.showMenu();t.reset(true,'bell');t.loadStage(stageOf('sewers'));const old=storage['ember:save'];t.showMenu();
+  for(const event of ['blur','document:visibilitychange']){
+    t.startJourney('bow',0);press('Escape');advance(.12);
+    if(event==='document:visibilitychange')sandbox.document.hidden=true;
+    listeners[event]();advance(1);assert(sandbox.EmberGame.paused);assert.equal(storage['ember:save'],old);
+    sandbox.document.hidden=false;node('alt-0').onclick();advance(1);listeners.pagehide();
+    assert.equal(t.state,'menu');assert(nodes['scene-fade'].hidden);assert.equal(storage['ember:save'],old);
+  }
+  t.startJourney('bow',0);press('Escape');advance(.12);listeners.blur();node('main-action').onclick();
+  advance(.1);assert.equal(storage['ember:save'],old);advance(.15);
+  const saved=JSON.parse(storage['ember:save']);assert.equal(saved.stage,0);assert.equal(saved.char,'bow');assert(saved.run.guided);
+});
+test('the first journey needs no confirmation and the selected-route slot stays independent',()=>{
+  t.showMenu();delete storage['ember:save'];const side=storage['ember:selected-save'];
+  t.renderChars();node('go').onclick();assert.equal(t.state,'talk');assert.equal(storage['ember:save'],undefined);
+  listeners.pagehide();node('prologue-exit').onclick();assert.equal(storage['ember:save'],undefined);
+  t.renderChars();node('go').onclick();finishTalk();advance(1);assert.equal(JSON.parse(storage['ember:save']).stage,0);
+  assert.equal(storage['ember:selected-save'],side);
+});
 test('exploration fills the map and the unattended map stand charges once per floor',()=>{
   advance(.1);assert(t.run.seen&&t.run.seen.s0,'exploration is recorded');const seen0=t.run.seen.s0.reduce((a,b)=>a+b,0);t.player.inv=100;
   t.player.x=1500;t.player.y=428;advance(.8);assert(t.run.seen.s0.reduce((a,b)=>a+b,0)>seen0,'walking reveals more');

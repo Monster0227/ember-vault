@@ -87,6 +87,8 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
   const VERSION='5.9';
   const canvas=document.getElementById('world');let ctx=canvas.getContext('2d');   // 图鉴画敌人头像时会临时换成离屏画布
   const panel=document.getElementById('panel'),hud=document.getElementById('hud'),touch=document.getElementById('touch'),notice=document.getElementById('notice'),hint=document.getElementById('hint');
+  const prologueExit=document.getElementById('prologue-exit');
+  let awaitingFirstStage=false;
   const pad=document.getElementById('pad'),chestBtn=document.getElementById('chest-btn'),healBtn=document.getElementById('heal-btn'),muteBtn=document.getElementById('mute');
   const talkBox=document.getElementById('talk'),talkWho=document.getElementById('talk-who'),talkText=document.getElementById('talk-text'),talkFace=document.getElementById('talk-face'),itemBtn=document.getElementById('item-btn');
   const gainBox=document.getElementById('gain'),gainArt=document.getElementById('gain-art'),gainName=document.getElementById('gain-name'),gainInfo=document.getElementById('gain-info');
@@ -835,7 +837,7 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
   function clearHeld(){inputQueue.clear();held={};itemGesture=null;document.querySelectorAll('[data-action]').forEach(b=>b.classList.remove('held'));stickEnd();}
   // 新的一局：从第一层开始
   // ch：角色（不给就沿用当前角色，默认小引灯人）。第一次玩：开场旁白 → 监牢中的安全练习路段
-  function reset(boot,ch){const guideRestart=boot===false&&run&&run.guided;if(passage&&!passage.changed){passage=null;document.getElementById('scene-fade').hidden=true;}const C=CHARS[ch||(p&&p.char)||'lamp']||CHARS.lamp;
+  function reset(boot,ch){const guideRestart=boot===false&&run&&run.guided;if(passage&&!passage.changed)cancelPassage();awaitingFirstStage=false;prologueExit.hidden=true;const C=CHARS[ch||(p&&p.char)||'lamp']||CHARS.lamp;
     p={x:120,y:FLOOR-52,w:26,h:52,vx:0,vy:0,face:1,hp:C.hp*LIFE,max:C.hp*LIFE,char:C.id,jumps:0,ground:true,coyote:.1,buffer:0,cutQueued:false,jumpRising:false,roll:0,rollFromGround:false,rollCd:0,attack:0,atkCd:0,combo:0,comboT:0,plateHits:0,leechKills:0,slash:'side',atkFace:1,pogo:false,inv:0,damage:C.dmg,hit:new Set(),potions:C.id==='lamp'?1:2,soul:0,castCd:0,drop:null,skills:{swift:0,reach:0,dash:0,vigor:0,spring:0,flame:0},walk:0,hurtT:0,landT:0,trail:[],trailT:0,cape:null,safeX:120,safeY:FLOOR-52,dash:0,dashHit:null,ringT:0,domeT:0,on:null};
     kills=0;score=0;embers=0;bag={bomb:0,knife:C.id==='bow'?3:0,frost:0};relics=C.id==='bow'?{veil:true}:{};keepsakes={};sel=C.id==='bow'?'knife':'bomb';run={time:0,deaths:0};runSeed=1+Math.floor(Math.random()*1e6);loadStage(0,boot===true);applyBoons();
     if(boot===true)return;try{localStorage.setItem('ember:char',C.id);}catch(e){}
@@ -849,6 +851,10 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
     reset(true,p.char);beep(440,.3);beginPrisonJourney();
   }
   function beginPrisonJourney(){
+    if(awaitingFirstStage){
+      awaitingFirstStage=false;prologueExit.hidden=true;
+      try{localStorage.setItem('ember:char',p.char);}catch(e){}
+    }
     run.awakened=0;run.guided=!window.emberExhibit;hudKey='';run.chapter1=true;try{run.lessonMask=Number(localStorage.getItem('ember:road-lessons'))||0;}catch(e){}saveRun();
     titleT=0;
     say((coarse()?'向右推摇杆':'按 '+K('right')+' 向右走')+'，沿灰管找石匠。续亮沿路的灯，东门就会开。',4);
@@ -1148,6 +1154,7 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
   function startChapter(n,room,ch=lastChar()){if(!room&&n>unlocked)return;const C=CHARS[ch];if(n===1){reset(true,ch);run.chapter1=true;saveRun();startTalk(CHAPTERS[0].story);return;}reset(true,ch);p.damage=C.dmg+(n-1)*9;p.max=(C.hp+n-1)*LIFE;p.hp=p.max;p.potions=2;p.soul=3;gain('bomb',2,true);gain('knife',2,true);['key','glass','ribbon'].slice(0,n-1).forEach(id=>gain(id,1,true));sel='bomb';const idx=room?STAGES.indexOf(room):STAGES.findIndex(q=>q.chapterStart&&q.chapter===n);loadStage(idx);run['chapter'+n]=true;if(L.chapterStart)startTalk(CHAPTERS[n-1].story);}
   let passage=null;
   function scenePass(fn){if(passage)return;keys={};clearHeld();passage={t:0,changed:false,fn:fn};document.getElementById('scene-fade').hidden=false;}
+  function cancelPassage(){passage=null;const fade=document.getElementById('scene-fade');fade.hidden=true;fade.style.opacity=0;}
   function exitStory(room){
     return room===ramparts?'ramparts':room.bossKind;
   }
@@ -1167,7 +1174,7 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
     saveRun(id);playExitStory(id);
   }
   function finishTutorial(){scenePass(completeTutorial);}
-  function passageTick(dt){const q=passage;q.t+=dt;const a=q.t<.32?q.t/.32:q.t<.46?1:Math.max(0,1-(q.t-.46)/.42);document.getElementById('scene-fade').style.opacity=a;if(!q.changed&&q.t>=.32){q.changed=true;q.fn();keys={};clearHeld();}if(q.t>=.88){passage=null;document.getElementById('scene-fade').hidden=true;}}
+  function passageTick(dt){const q=passage;q.t+=dt;const a=q.t<.32?q.t/.32:q.t<.46?1:Math.max(0,1-(q.t-.46)/.42);document.getElementById('scene-fade').style.opacity=a;if(!q.changed&&q.t>=.32){q.changed=true;q.fn();keys={};clearHeld();}if(q.t>=.88)cancelPassage();}
   function enterNextStage(){if(L.tutorial){completeTutorial();return;}if(stage>=STAGES.length-1)return;loadStage(stage+1);beep(440,.3);if(L.chapterStart&&L.chapter>1&&!run['chapter'+L.chapter]){run['chapter'+L.chapter]=true;startTalk(CHAPTERS[L.chapter-1].story);return;}
     say(L.rest?'篝火补给，烛叟卖货。穿过右侧的门继续。':L.intro||L.name,3);}
   function retryStage(){
@@ -1450,6 +1457,8 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
   // 按键都查 BIND（设置里可以改）；改键时下一个按下的键直接记下来
   addEventListener('keydown',e=>{unlockAudio();const act=codeAct[e.code];
     if(rebinding){e.preventDefault();if(!e.repeat)finishRebind(e.code);return;}
+    if(awaitingFirstStage&&paused){if(!e.repeat){if(e.code==='Escape'){e.preventDefault();togglePause();}else menuKey(e);}return;}
+    if(awaitingFirstStage&&talk&&(e.code==='Tab'||((e.code==='Enter'||e.code==='Space')&&(e.target===prologueExit||e.target?.id==='talk-skip'))))return;
     if(act||e.code==='Escape'||e.code==='Space')e.preventDefault();
     if(credits){if(!e.repeat)endCredits();return;}
     if(talk){if(!e.repeat){if(e.code==='Escape')skipTalk();else if(e.code==='Space'||e.code==='Enter'||act==='interact'||act==='attack'||act==='jump'){e.preventDefault();talkNext();}}return;}
@@ -1473,9 +1482,10 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
   // 松开跳跃键时还在上升，就把上升速度砍掉一半：轻点是小跳，按住是大跳
   function jumpRelease(){if(!p||state!=='play')return;if(secretRoom){secretRoom.vy=Math.max(secretRoom.vy,-200);return;}if(p.buffer>0)p.cutQueued=true;else if(p.jumpRising&&p.vy<-320)p.vy=-320;p.jumpRising=false;}
   addEventListener('keyup',e=>{delete keys[e.code];if(codeAct[e.code]==='jump')jumpRelease();});
-  addEventListener('blur',()=>{keys={};clearHeld();if(state==='play'&&!paused)togglePause();});
+  function pauseOnFocusLoss(){keys={};clearHeld();if((state==='play'||awaitingFirstStage)&&!paused)togglePause();}
+  addEventListener('blur',pauseOnFocusLoss);
   addEventListener('pagehide',saveActiveJourney);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopDialogueCue();saveActiveJourney();keys={};clearHeld();if(fileMusic)silenceLocal();if(state==='play'&&!paused)togglePause();if(ac){const r=ac.suspend();if(r&&r.catch)r.catch(()=>{});}}else if(ac&&!muted){const r=ac.resume();if(r&&r.catch)r.catch(()=>{});}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopDialogueCue();saveActiveJourney();pauseOnFocusLoss();if(fileMusic)silenceLocal();if(ac){const r=ac.suspend();if(r&&r.catch)r.catch(()=>{});}}else if(ac&&!muted){const r=ac.resume();if(r&&r.catch)r.catch(()=>{});}});
   ['pointerdown','touchend','click'].forEach(n=>document.addEventListener(n,unlockAudio,true));
   // 微信 / iOS：不许整页拖动回弹、双指缩放、长按弹菜单（面板本身可以滚动）
   document.addEventListener('touchmove',e=>{if(!(e.target&&e.target.closest&&e.target.closest('.veil')))e.preventDefault();},{passive:false});
@@ -1511,7 +1521,20 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
   document.getElementById('bag-btn').onclick=()=>{if(state==='bag')closeBag();else openBag();};
   {const mb=document.getElementById('map-btn');if(mb)mb.onclick=()=>{if(state==='map')closeMap();else openMap();};}
   document.getElementById('pause').onclick=togglePause;muteBtn.onclick=()=>setMuted(!muted);
-  function togglePause(){if(state!=='play')return;paused=!paused;keys={};clearHeld();if(paused)showPause();else{panel.hidden=true;panelView='';rebinding=null;}}
+  prologueExit.onclick=showMenu;
+  function togglePause(){
+    if(state!=='play'&&!awaitingFirstStage)return;
+    paused=!paused;keys={};clearHeld();
+    if(awaitingFirstStage){
+      prologueExit.hidden=paused;talkBox.hidden=paused||!talk;
+      if(paused){
+        panelView='pause';
+        showPanel('序章已暂停','进入第一关时会保存新旅程。','继续序章',togglePause,[{label:'返回主菜单',fn:showMenu}]);
+        focusFirst();return;
+      }
+    }
+    if(paused)showPause();else{panel.hidden=true;panelView='';rebinding=null;}
+  }
   function showPause(){panel.classList.remove('late');panelView='pause';const alts=[{label:'自由选关',fn:renderChapters},{label:'设置',fn:()=>renderSettings('pause')},{label:'回到开始界面',fn:()=>{saveRun();showMenu();}}];if(run.guided&&stage===0&&!coachDone&&!run.coachSkip)alts.push({label:'关闭沿途操作提示',fn:()=>{coachDone=true;run.coachSkip=true;try{localStorage.setItem('ember:coach','1');}catch(e){}showPause();}});if(L.tutorial)alts.unshift({label:loadSave()?'结束练习':'进入第一关',fn:()=>{paused=false;finishTutorial();}});
     if(coarse()){
       alts.push({label:muted?'开启声音':'静音',fn:()=>{setMuted(!muted);showPause();}});
@@ -1538,7 +1561,7 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
   function journeySnapshot(){
     return {hp:p.hp,max:p.max,damage:p.damage,potions:p.potions,embers:embers,score:score,kills:kills,bag:Object.assign({},bag),relics:Object.assign({},relics),keep:Object.assign({},keepsakes),skills:Object.assign({},p.skills),soul:p.soul,plateHits:p.plateHits,leechKills:p.leechKills,shards:p.shards||0,found:Object.assign({},run.found||{}),maps:Object.assign({},run.maps||{})};
   }
-  function saveRun(coda){if(!L||!p||L.tutorial||state==='menu'||!entry)return;try{const boss=bossSnap();
+  function saveRun(coda){if(awaitingFirstStage||!L||!p||L.tutorial||state==='menu'||!entry)return;try{const boss=bossSnap();
     const supplies=!coda&&!boss?.defeated&&p.hp>0?{hp:p.hp,potions:p.potions,soul:p.soul,bag}:undefined;
     const record=JSON.stringify({v:9,stage:stage,char:p.char,cycle:cycle,selectedItem:sel,checkX:p.checkX,boss,supplies,afterBoss:boss?.defeated&&!coda?journeySnapshot():undefined,coda:coda,e:coda?journeySnapshot():entry,run:{guideX:Math.floor(run.guideX),litWicks:run.litWicks,wardParty:run.wardParty,guided:!!run.guided,awakened:run.awakened||0,practiceSlot:run.practiceSlot||0,lessonMask:run.lessonMask||0,keeper:!!run.keeper,c2:!!run.chapter2,c3:!!run.chapter3,c4:!!run.chapter4,seen:run.seen||{},maps:run.maps||{},found:run.found||{},visited:run.visited||{},firstElite:!!run.firstElite,time:run.time||0,deaths:run.deaths||0,shortcut:!!run.shortcut,coach:!!run.coachSkip}});localStorage.setItem(saveSlot(selectedRoute),record);lastWrittenSave=record;}catch(e){}}
   // A title screen, practice room or stale background tab must never create a journey.
@@ -1546,11 +1569,11 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
     if(!['play','bag','map','shop','chest','upgrade'].includes(state)||passage||L.tutorial||!lastWrittenSave)return;
     try{if(localStorage.getItem(saveSlot(selectedRoute))===lastWrittenSave)saveRun();}catch(e){}
   }
-  function clearSave(){lastWrittenSave=null;try{localStorage.removeItem(saveSlot(selectedRoute));}catch(e){}}
-  function showMenu(){stopDialogueCue();clearSecretRoom();selectedRoute=false;panel.classList.remove('late');state='menu';paused=false;talk=null;talkBox.hidden=true;credits=null;cine=null;rebinding=null;hud.hidden=true;touch.hidden=true;hint.hidden=true;gainBox.hidden=true;gainT=0;toastQ.length=0;notice.style.opacity=0;messageT=0;titleT=0;sceneA=sceneB='';keys={};clearHeld();renderMenu();}
+  function clearSave(){if(awaitingFirstStage)return;lastWrittenSave=null;try{localStorage.removeItem(saveSlot(selectedRoute));}catch(e){}}
+  function showMenu(){cancelPassage();awaitingFirstStage=false;prologueExit.hidden=true;prisonReveal=null;stopDialogueCue();clearSecretRoom();selectedRoute=false;panel.classList.remove('late');state='menu';paused=false;talk=null;talkBox.hidden=true;credits=null;cine=null;rebinding=null;hud.hidden=true;touch.hidden=true;hint.hidden=true;gainBox.hidden=true;gainT=0;toastQ.length=0;notice.style.opacity=0;messageT=0;titleT=0;sceneA=sceneB='';keys={};clearHeld();renderMenu();}
   function focusFirst(selector='button:not([disabled])'){try{const b=panel.querySelector(selector);if(b&&!coarse())b.focus();}catch(e){}}
   function bindBack(){panel.querySelectorAll('[data-back]').forEach(b=>b.onclick=menuBack);}
-  function menuBack(){rebinding=null;if(panelView==='chapters'&&paused){showPause();return;}beep(420,.05,'sine');if(panelView==='settings'&&menuFrom==='pause'&&state==='play'){showPause();return;}if(state==='menu')renderMenu();}
+  function menuBack(){rebinding=null;if(panelView==='confirm-journey'){renderChars(true);return;}if(panelView==='chapters'&&paused){showPause();return;}beep(420,.05,'sine');if(panelView==='settings'&&menuFrom==='pause'&&state==='play'){showPause();return;}if(state==='menu')renderMenu();}
   function renderMenu(){panelView='menu';const s=loadSave(),sv=s?STAGES[s.stage]:null,items=[];
     if(sv)items.push(['continue','继续旅程',(sv.rest?sv.name:sv.n+' · '+sv.name)+' · '+(CHARS[s.char]||CHARS.lamp).name+(s.cycle?' · 第 '+(s.cycle+1)+' 周目':'')]);
     items.push(['new','新的旅程','选择引灯人'],['chapters','自由选关','五张地图任你挑选']);
@@ -1688,14 +1711,24 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
     followEmber(0,true);saveRun();syncHud();say('继续上次的旅程 · '+(checkpoint?'从钟火':'')+(L.rest?L.name:L.n+' · '+L.name),3);}
   function startJourney(ch,cyc){
     selectedRoute=false;prisonReveal=null;if(!clears)cyc=0;if(!CHARS[ch])ch='lamp';
-    cycle=cyc||0;clearSave();reset(true,ch);
-    try{localStorage.setItem('ember:char',p.char);}catch(e){}
+    cycle=cyc||0;reset(true,ch);lastWrittenSave=null;awaitingFirstStage=true;prologueExit.hidden=false;
     introSeen=true;
     startTalk(TALK.prologue,()=>{
       note('lore','prologue');
       if(prisonReveal)beginPrisonJourney();else scenePass(beginPrisonJourney);
     });
     talk.landInPrison=true;
+  }
+  function confirmJourney(ch,cyc){
+    const old=loadSave();
+    if(!old){startJourney(ch,cyc);return;}
+    const room=STAGES[old.stage],hero=CHARS[old.char]||CHARS.lamp;
+    panelView='confirm-journey';
+    panel.innerHTML='<div class="sheet dialog-panel" role="dialog" aria-modal="true" aria-labelledby="replace-title" aria-describedby="replace-note"><h1 id="replace-title">开始新的旅程？</h1>'
+      +'<p class="intro" id="replace-note">当前主线存档是「'+room.name+'」的'+hero.name+'。进入第一关时才会覆盖它，序章中途退出仍可继续旧旅程。</p>'
+      +'<div class="panel-actions"><button class="secondary" id="keep-journey">取消，返回选角</button><button class="primary" id="replace-journey">确认开始新旅程</button></div></div>';
+    panel.hidden=false;document.getElementById('keep-journey').onclick=()=>renderChars(true);
+    document.getElementById('replace-journey').onclick=()=>startJourney(ch,cyc);focusFirst('#keep-journey');
   }
   function selectLevel(room){
     // Bank the active journey before changing slots. Keep the chosen bearer and use the new chapter's supplies.
@@ -1743,8 +1776,8 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
     panel.innerHTML='<div class="sheet wide chars"><div class="modal-head"><div><span class="chapter">新的旅程</span><h1>谁来引灯</h1></div><button class="secondary modal-close" data-back>返回 ↩</button></div><div class="modal-body"><div class="char-cards">'+Object.keys(CHARS).filter(charOpen).map(card).join('')+'</div>'
       +cyc+'<details class="journey-details"'+(detailsOpen?' open':'')+'><summary>'+C.name+'的招式</summary><div class="char-info"><p>'+C.info+'</p><div class="skill-list">'+skillRows+'</div></div></details></div><div class="modal-foot"><div class="journey-actions"><button class="primary" id="go">出发 <span>↗</span></button><button class="secondary" data-back>返回</button></div></div></div>';
     panel.hidden=false;panel.querySelectorAll('[data-char]').forEach(b=>b.onclick=()=>{pickChar=b.dataset.char;beep(560,.05,'sine');renderChars(true);});panel.querySelectorAll('[data-cycle]').forEach(b=>b.onclick=()=>{pickCycle=+b.dataset.cycle;renderChars();});
-    document.getElementById('go').onclick=()=>{unlockAudio();startJourney(pickChar,pickCycle);};bindBack();
-    if(focusPicked&&!coarse())panel.querySelector('.char-card.on').focus();else focusFirst();}
+    document.getElementById('go').onclick=()=>{unlockAudio();confirmJourney(pickChar,pickCycle);};bindBack();
+    focusFirst(focusPicked?'.char-card.on':undefined);}
   // 设置：音量滑条、画面 / 对话选项、按键（每个动作两个键位，点一下再按新键）
   function renderSettings(from){const keymapOpen=!from&&panel.querySelector?.('.keyboard-options')?.open;panelView='settings';if(from)menuFrom=from;const opt=(k,label,vals)=>'<div class="opt"><span>'+label+'</span>'+vals.map(v=>'<button data-opt="'+k+'" data-v="'+v[0]+'"'+(String(settings[k])===String(v[0])?' class="on"':'')+'>'+v[1]+'</button>').join('')+'</div>',sl=(k,label)=>'<label class="slider"><span>'+label+'</span><input type="range" min="0" max="100" step="5" value="'+Math.round(settings[k]*100)+'" data-slider="'+k+'"><b>'+Math.round(settings[k]*100)+'%</b></label>',touchActive=coarse();
     const rows=KEY_ORDER.map(a=>'<div class="keyrow"><span>'+KEY_LABEL[a]+'</span>'+[0,1].map(i=>{const w=rebinding&&rebinding.a===a&&rebinding.i===i;return'<button data-bind="'+a+'" data-slot="'+i+'"'+(w?' class="wait"':'')+'>'+(w?'按下新按键…':keyName(BIND[a][i]))+'</button>';}).join('')+'</div>').join('');
@@ -2539,7 +2572,7 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
     panel.innerHTML='<div class="sheet win"><span class="chapter">第 '+(cycle+1)+' 周目 · 通关</span><h1>钟声</h1><p class="intro">你把每一盏火都送回了家。<br>沉钟又一次响彻地牢；驿站里，烛叟的灯上停着一点绿色的火。</p>'
       +(gift?'<div class="unlock"><div class="unlock-card"><span><em>带入下一周目</em><b>'+gift.name+'</b><small>'+gift.info+'</small></span></div></div>':'')
       +'<p class="keys">用时 '+clockText(run.time)+'　·　死亡 '+(run.deaths||0)+' 次<br>击败 '+kills+'　·　得分 '+score+'　·　最高 '+best+'　·　已通关 '+clears+' 次</p><button class="primary" id="ng">开启第 '+(next+1)+' 周目 <span>↗</span></button><button class="secondary" id="ng-pick">换个角色再出发</button><button class="secondary" id="to-menu">回到开始界面</button><p class="footnote">周目越高，敌人血更厚、伤害更高（伤害最多到两倍），机关和招式也会变。</p></div>';
-    panel.hidden=false;const ch=p.char;document.getElementById('ng').onclick=()=>{unlockAudio();startJourney(ch,next);};document.getElementById('ng-pick').onclick=()=>{showMenu();pickChar=ch;pickCycle=next;renderChars();};document.getElementById('to-menu').onclick=showMenu;focusFirst();beep(660,.3,'sine');beep(990,.5,'sine');}
+    panel.hidden=false;const ch=p.char;document.getElementById('ng').onclick=()=>{unlockAudio();showMenu();pickChar=ch;pickCycle=next;confirmJourney(ch,next);};document.getElementById('ng-pick').onclick=()=>{showMenu();pickChar=ch;pickCycle=next;renderChars();};document.getElementById('to-menu').onclick=showMenu;focusFirst();beep(660,.3,'sine');beep(990,.5,'sine');}
   function checkpointFeet(x){
     const wick=L.wicks?.find(w=>w.x===x);
     return wick?wick.y:FLOOR;
@@ -2959,7 +2992,7 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
   }
   function currentBand(x=p?.x??cam){if(!L||!L.bands)return null;let b=L.bands[0];for(const q of L.bands)if(x>=q[0])b=q;return b;}
   function noteBand(){const b=currentBand();if(!b||state!=='play')return;if(!bandId){bandId=b[2];return;}if(b[2]!==bandId){bandId=b[2];say(b[1],2.2);}}
-  function step(dt){if(passage){passageTick(dt);musicTick();return;}const rdt=dt;
+  function step(dt){if(passage){if(!paused)passageTick(dt);musicTick();return;}const rdt=dt;
     musicTick();
     if(credits){time+=rdt;credits.t+=rdt;if(credits.t>credits.dur)endCredits();return;}
     if(paused||state==='upgrade'||state==='shop'||state==='bag'||state==='map')return;
