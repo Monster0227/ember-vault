@@ -334,6 +334,9 @@
       first = end;
       remaining -= total;
     }
+    if (['A1', 'A2', 'A3'].includes(bld.code) && AG.Rooms && AG.Rooms.labelFloor) {
+      AG.Rooms.labelFloor(rooms, f);
+    }
     return {
       f: f, y0: y0, fh: fh, w: w, d: d, rows: rows, corr: corr, rd: rd,
       usable: usable, reserve: reserve, rooms: rooms, open,

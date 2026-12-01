@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { locateRoom, roomSentence } from '../rooms.mjs';
+import { locateRoom, roomSentence, labelFloor } from '../rooms.mjs';
 import {
   parsePlace,
   walkMinutes,
@@ -84,6 +84,14 @@ test('二教 206 落到东侧楼梯口2，一教按同一排列估计', () => {
   assert.equal(locateRoom('二教211').stair, 4);
   assert.equal(locateRoom('二教201').side, '南侧');
   assert.equal(locateRoom('二教205').known, false);
+});
+
+test('二楼南侧从西往东编 201 起，206 留在东端', () => {
+  const south = [0, 1, 2, 3, 4].map((i) => ({ name: '标准教室', kind: 'class', row: 0, x0: i * 8, z0: 0 }));
+  const north = [0, 1, 2].map((i) => ({ name: '标准教室', kind: 'class', row: 1, x0: i * 8, z0: 20 }));
+  labelFloor([...south, ...north], 2);
+  assert.deepEqual(south.map((room) => room.roomNumber), ['201', '202', '203', '204', '206']);
+  assert.deepEqual(north.map((room) => room.roomNumber), ['211', '210', '209']);
 });
 
 test('粘贴一行课表', () => {

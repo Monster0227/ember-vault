@@ -674,7 +674,7 @@
       info(b.code, b.name, 'TEACHING BUILDING', [
         { f: '用途', t: '公共课程教学与自习。' },
         { f: '位置', t: '中央教学组团南侧，三栋教学楼沿东西方向排列。' }
-      ], '教学楼围合内院，沿街立面采用连续浅色窗框。楼内教室为示意排布。');
+      ], '教室门号按二教平面图排列。一教、三教使用同一套相对位置，图上没有的号码不编。');
       // Programme rooms keep the three teaching blocks distinct in the walking tour.
       const teachingStudios = {
         A1: { tutorial:'公共写作研讨室', studio:'公共课程备课室', lab:'外语听说教室' },

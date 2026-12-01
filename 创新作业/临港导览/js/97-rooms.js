@@ -67,6 +67,73 @@ function locateRoom(text) {
   };
 }
 
+function sideKey(side) {
+  if (side.startsWith('南') || side.startsWith('楼梯口1')) return 'south';
+  if (side.startsWith('东')) return 'east';
+  if (side.startsWith('北')) return 'north';
+  return 'middle';
+}
+
+function alongSide(info) {
+  if (info.near.startsWith('靠近')) return 0;
+  const gap = info.near.match(/隔着(\d+)间/);
+  return gap ? Number(gap[1]) : 50;
+}
+
+function floorNumbers(floor) {
+  const groups = { south: [], east: [], north: [], middle: [] };
+  for (const [number, info] of Object.entries(teachingRooms)) {
+    if (info.floor !== floor) continue;
+    groups[sideKey(info.side)].push({ number, order: alongSide(info) });
+  }
+  for (const key of Object.keys(groups)) {
+    groups[key] = groups[key].sort((a, b) => a.order - b.order).map((item) => item.number);
+  }
+  return groups;
+}
+
+function labelFloor(rooms, floor) {
+  const groups = floorNumbers(floor);
+  const teach = rooms.filter((room) =>
+    ['class', 'aud', 'study', 'meeting', 'lab', 'office'].includes(room.kind)
+  );
+  const rows = [...new Set(teach.map((room) => room.row))].sort((a, b) => a - b);
+  if (!rows.length) return 0;
+  const southRow = rows[0];
+  const northRow = rows[rows.length - 1];
+  const south = teach.filter((room) => room.row === southRow).sort((a, b) => a.x0 - b.x0);
+  const north =
+    northRow === southRow ? [] : teach.filter((room) => room.row === northRow).sort((a, b) => a.x0 - b.x0);
+  const middle = teach
+    .filter((room) => room.row !== southRow && room.row !== northRow)
+    .sort((a, b) => a.z0 - b.z0 || a.x0 - b.x0);
+  let count = 0;
+  function stamp(list, numbers) {
+    const free = list.filter((room) => !room.roomNumber);
+    const n = Math.min(free.length, numbers.length);
+    for (let i = 0; i < n; i++) {
+      free[i].name = numbers[i];
+      free[i].roomNumber = numbers[i];
+      count++;
+    }
+  }
+  function stampEast(list, numbers) {
+    const free = list.filter((room) => !room.roomNumber);
+    const n = Math.min(free.length, numbers.length);
+    for (let i = 0; i < n; i++) {
+      const room = free[free.length - 1 - i];
+      room.name = numbers[i];
+      room.roomNumber = numbers[i];
+      count++;
+    }
+  }
+  stamp(south, [...groups.south, ...groups.middle]);
+  stamp(north, groups.north);
+  if (middle.length) stamp(middle, groups.east);
+  else stampEast(south, groups.east);
+  return count;
+}
+
 function roomSentence(hit) {
   if (!hit) return '';
   const where = hit.buildingName + ' ' + hit.number;
@@ -77,5 +144,5 @@ function roomSentence(hit) {
   return where + ' 在 ' + hit.floor + ' 楼' + hit.side + '，' + hit.near + '。南侧朝一食堂和宿舍。' + assumed;
 }
 
-  AG.Rooms = { locateRoom, roomSentence, teachingRooms };
+  AG.Rooms = { locateRoom, roomSentence, teachingRooms, labelFloor, floorNumbers };
 })(window.AG = window.AG || {});

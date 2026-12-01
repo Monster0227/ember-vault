@@ -205,8 +205,13 @@
       const canvas=document.createElement('canvas');canvas.width=512;canvas.height=100;
       const c=canvas.getContext('2d');
       c.fillStyle='#234c4b';c.fillRect(0,0,512,100);c.fillStyle='#d8bd8c';c.fillRect(0,0,9,100);
-      c.fillStyle='#ecede1';c.font='bold 39px "Microsoft YaHei", sans-serif';c.fillText(title,24,48,468);
-      c.fillStyle='#c5d6cd';c.font='22px "Microsoft YaHei", sans-serif';c.fillText(sub,26,82,460);
+      const numeric=/^\d{3}$/.test(title);
+      c.fillStyle='#ecede1';c.font=(numeric?'bold 64px ':'bold 39px ')+'"Microsoft YaHei", sans-serif';
+      c.textAlign=numeric?'center':'left';
+      c.fillText(title,numeric?256:24,numeric?58:48,468);
+      c.textAlign='left';
+      c.fillStyle='#c5d6cd';c.font='20px "Microsoft YaHei", sans-serif';
+      c.fillText(sub,numeric?190:26,numeric?88:82,numeric?280:460);
       const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
       m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,toneMapped:false}));
       signs.set(key,m);layer.add(m);
@@ -256,7 +261,7 @@
     const signYaw=Math.atan2(nx,nz),label=d.exit==='skywalk'?'二楼天桥':d.exit?'校园出口':d.room.name;
     if(d.stall){
       placard(String(d.stall).padStart(2,'0'),'淋浴隔间',d.b+nx*.07+.21,L.y0+1.80,mz+nz*.07,signYaw,.35);
-    }else placard(label,d.exit?'EXIT':L.f+'F  /  '+b.code,mx+nx*.11,L.y0+d.h+.17,mz+nz*.11,signYaw,Math.min(1.18,d.b-d.a));
+    }else placard(label,/^\d{3}$/.test(label)?L.f+'楼教室':d.exit?'EXIT':L.f+'F  /  '+b.code,mx+nx*.11,L.y0+d.h+.17,mz+nz*.11,signYaw,/^\d{3}$/.test(label)?0.72:Math.min(1.18,d.b-d.a));
   }
   function refreshGeometry(items,b,L,key) {
     if(key===lastKey) return;
