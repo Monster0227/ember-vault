@@ -11,6 +11,8 @@
 .breakActions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 #breakGo{background:var(--blue);color:#fff;min-height:40px;padding:0 14px;border-radius:7px;font-weight:700}
 #breakResult{margin:0;font-size:14px;line-height:1.5}
+#roomWhere{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--ink)}
+#roomWhere:empty{display:none}
 #breakResult[data-code="ok"],#breakResult[data-code="same"]{color:#0f6b45}
 #breakResult[data-code="tight"]{color:#8a5a10}
 #breakResult[data-code="early"]{color:#9d2c22}

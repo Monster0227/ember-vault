@@ -400,12 +400,12 @@ function parseCourseList(text) {
       from.type = 'button';
       from.textContent = '从这里';
       from.disabled = !place;
-      from.addEventListener('click', () => setPlace('breakFrom', place && place.id));
+      from.addEventListener('click', () => setPlace('breakFrom', place && place.id, course.room));
       const to = document.createElement('button');
       to.type = 'button';
       to.textContent = '到这里';
       to.disabled = !place;
-      to.addEventListener('click', () => setPlace('breakTo', place && place.id));
+      to.addEventListener('click', () => setPlace('breakTo', place && place.id, course.room));
       item.append(from, to);
       if (pair.previous && pair.previous.id === course.id) item.classList.add('from');
       if (pair.next && pair.next.id === course.id) item.classList.add('to');
@@ -413,9 +413,12 @@ function parseCourseList(text) {
     }
     return pair;
   }
-  function setPlace(id, value) {
+  function setPlace(id, value, room) {
     if (!value) return;
-    $(id).value = value;
+    const select = $(id);
+    select.value = value;
+    if (room) select.dataset.room = room;
+    else delete select.dataset.room;
     manual = false;
     syncGap();
   }
@@ -427,10 +430,14 @@ function parseCourseList(text) {
   function applyPair(pair) {
     const from = pair.previous ? parsePlace(pair.previous.room) : 'G1';
     const to = pair.next ? parsePlace(pair.next.room) : (pair.previous ? parsePlace(pair.previous.room) : 'A0');
-    if (from) $('breakFrom').value = from;
-    if (to) $('breakTo').value = to;
+    if (from) setPlace('breakFrom', from, pair.previous && pair.previous.room);
+    if (to) setPlace('breakTo', to, pair.next && pair.next.room);
     manual = false;
     syncGap();
+  }
+  function roomLine(select) {
+    if (!window.AG || !AG.Rooms) return '';
+    return AG.Rooms.roomSentence(AG.Rooms.locateRoom(select.dataset.room || ''));
   }
   function show(text, code) {
     const node = $('breakResult');
@@ -446,8 +453,11 @@ function parseCourseList(text) {
     const walk = walkMinutes(fromId, toId);
     const verdict = judge(walk, Number.isFinite(gap) ? gap : null);
     let text = '从' + from.name + '到' + to.name + '。' + verdict.text;
+    const rooms = [roomLine($('breakFrom')), roomLine($('breakTo'))].filter(Boolean);
+    if (rooms.length) text += rooms.join('');
     const info = window.AG && AG.World && AG.World.info;
     show(text, verdict.code);
+    $('roomWhere').textContent = rooms.join('');
     if (info && Object.hasOwn(info, toId) && AG.UI && AG.UI.app && AG.UI.showInfo) {
       try {
         AG.UI.showInfo(toId);
@@ -463,14 +473,14 @@ function parseCourseList(text) {
     applyPair(pair);
     $('breakGo').addEventListener('click', go);
     $('breakSample').addEventListener('click', () => {
-      $('breakFrom').value = 'A2';
-      $('breakTo').value = 'B2';
+      setPlace('breakFrom', 'A2', '二教206');
+      setPlace('breakTo', 'B2', '');
       $('breakGap').value = '15';
       manual = true;
       go();
     });
-    $('breakFrom').addEventListener('change', () => { manual = false; syncGap(); });
-    $('breakTo').addEventListener('change', () => { manual = false; syncGap(); });
+    $('breakFrom').addEventListener('change', () => { delete $('breakFrom').dataset.room; manual = false; syncGap(); });
+    $('breakTo').addEventListener('change', () => { delete $('breakTo').dataset.room; manual = false; syncGap(); });
     $('breakGap').addEventListener('input', () => { manual = true; });
     $('breakToggle').addEventListener('click', () => {
       const body = $('breakBody');

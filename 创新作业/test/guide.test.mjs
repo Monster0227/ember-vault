@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { locateRoom, roomSentence } from '../rooms.mjs';
 import {
   parsePlace,
   walkMinutes,
@@ -67,6 +68,22 @@ test('坐在第二节里，下一节就是数理', () => {
   const pair = pairAround(demoCourses(), '2026-12-01', '09:30', term);
   assert.equal(pair.current.name, '机械设计基础');
   assert.equal(pair.next.name, '物理实验 A');
+});
+
+test('二教 206 落到东侧楼梯口2，一教按同一排列估计', () => {
+  const room = locateRoom('二教 206');
+  assert.equal(room.building, 'A2');
+  assert.equal(room.floor, 2);
+  assert.equal(room.side, '东侧');
+  assert.equal(room.stair, 2);
+  assert.equal(room.assumed, false);
+  assert.match(roomSentence(room), /靠近楼梯口2/);
+  const same = locateRoom('一教206');
+  assert.equal(same.assumed, true);
+  assert.equal(same.stair, 2);
+  assert.equal(locateRoom('二教211').stair, 4);
+  assert.equal(locateRoom('二教201').side, '南侧');
+  assert.equal(locateRoom('二教205').known, false);
 });
 
 test('粘贴一行课表', () => {
