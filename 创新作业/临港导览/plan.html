@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#123d39">
+  <title>临港校区平面图 · 上海电力大学</title>
+  <style>
+    *{box-sizing:border-box}
+    :root{color-scheme:light;--ink:#173c38;--muted:#4c6762;--edge:#cdd9d0;--paper:#f7faf6;--green:#136050}
+    body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "DM Sans","Microsoft YaHei","PingFang SC",sans-serif}
+    a{color:var(--green);text-underline-offset:3px}
+    button,select{font:inherit}
+    button,a,select{touch-action:manipulation}
+    button,.back{cursor:pointer;border:1px solid var(--edge);border-radius:7px;background:white;color:var(--ink);font-weight:650}
+    button:hover,.back:hover{background:#e7f1e8} button:disabled{color:#718078;background:#eef3ed;cursor:default} :focus-visible{outline:3px solid #c06017;outline-offset:3px}
+    header{min-height:76px;background:#123d39;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(14px,4vw,64px);gap:15px}
+    h1{font-size:clamp(21px,2vw,30px);line-height:1.2;margin:0;letter-spacing:.01em}
+    .school{font-size:12px;color:#cee5d9;letter-spacing:.1em;margin-bottom:4px}
+    .back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 13px;white-space:nowrap;text-decoration:none;font-size:14px}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:24px;max-width:1700px;padding:20px clamp(12px,3vw,48px) 24px;margin:auto}
+    .mapcol{min-width:0}
+    .stage{height:clamp(410px,calc(100svh - 180px),920px);overflow:hidden;background:#eaf1e9;border:1px solid #bdd0c2;border-radius:12px;position:relative}
+    svg#map{width:100%;height:100%;display:block;touch-action:none;user-select:none;cursor:grab}
+    svg#map:active{cursor:grabbing}
+    .compass{position:absolute;left:14px;top:14px;padding:6px 9px;border:1px solid #bdcec3;background:#fafcf8ee;border-radius:6px;font-size:12px;font-weight:700;pointer-events:none}
+    .controls{display:flex;gap:5px;align-items:center}
+    .controls button{min-height:44px;padding:5px 12px}
+    .controls .icon{font-size:16px}
+    #shuttle[aria-pressed=true]{background:#8e411e;color:white;border-color:#8e411e}
+    #route-stops{margin:8px 0 0;color:#71402b;font-size:13px}
+    #place-3d{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+    #place-3d[hidden]{display:none}
+    .tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .legend{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+    .legend span{display:flex;align-items:center;gap:4px}
+    .legend i{width:12px;height:9px;border-radius:2px;border:1px solid #34464150}
+    .academic{--fill:#c6d8cc;--stroke:#607f70}.housing{--fill:#f0d8a7;--stroke:#977c49}
+    .service{--fill:#edc4b1;--stroke:#a36551}.sport{--fill:#b4d2af;--stroke:#648e61}
+    .legend i{background:var(--fill)}
+    aside{min-width:0;align-self:start;padding:5px 0}
+    label{display:block;font-size:20px;font-weight:700;margin-bottom:10px}
+    select{border:1px solid #9fb4a5;color:var(--ink);background:#fff;border-radius:7px;padding:7px 10px;min-height:46px;width:100%}
+    .detail{border-left:4px solid var(--green);padding:5px 0 5px 12px;margin:20px 0}
+    .detail h2{font-size:19px;line-height:1.36;margin:0 0 5px}
+    .detail p{margin:0;font-size:14px;color:var(--muted)}
+    .guide{margin:14px 0;font-size:13px;color:var(--muted)}
+    .source-btn{min-height:44px;padding:7px 12px;font-size:13px}
+    dialog{color:var(--ink);border:1px solid var(--edge);border-radius:12px;padding:20px;max-width:min(500px,92vw);max-height:85svh}
+    dialog::backdrop{background:#18333065}
+    dialog h2{font-size:20px;margin:0}
+    dialog p,dialog li{font-size:14px}
+    dialog ul{padding-left:21px}
+    dialog li{margin:7px 0}
+    dialog button{min-height:44px;padding:6px 15px}
+    .outline{fill:var(--fill);stroke:var(--stroke);stroke-width:1.75;stroke-linejoin:round;fill-rule:evenodd}
+    .building,.map-gate{cursor:pointer}
+    .building.active .outline{fill:#ffd982;stroke:#b34e13;stroke-width:4}
+    .map-name,.map-code,.area-name,.road-name,.river-name,.gate-name{pointer-events:none;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke-linejoin:round}
+    .map-name,.map-code{font-weight:700;fill:#203e37;stroke:#f7faf4;stroke-width:3px}
+    .map-name{font-size:12px}.map-code{font-size:13px}
+    .area-name{fill:#284c3c;stroke:#eff5e9;stroke-width:5px;font-weight:700}
+    .road-name{fill:#596d62;stroke:#f5f6ec;stroke-width:4px;font-size:13px;letter-spacing:3px}
+    .river-name{fill:#245567;stroke:#b6e1e1;stroke-width:3px;font-size:14px;font-weight:700;letter-spacing:4px}
+    .gate-name{fill:#fff;font-weight:700;font-size:13px}
+    .map-gate.active rect{fill:#963c12;stroke:#fff;stroke-width:2}
+    @media(max-width:760px){
+      header{min-height:66px;padding:9px 14px}
+      .layout{display:flex;flex-direction:column;gap:0;padding:10px 10px calc(12px + env(safe-area-inset-bottom))}
+      aside{display:contents}
+      .picker{order:0;display:flex;align-items:center;gap:9px;margin-bottom:8px}
+      label{font-size:15px;white-space:nowrap;margin:0}
+      .mapcol{order:1}
+      .detail{order:2;margin:12px 0 5px}.guide{order:3;margin:6px 0 8px}.source-btn{order:4;align-self:flex-start}
+      .stage{height:clamp(250px,86vw,475px)}
+      .tools{gap:8px}.controls button{padding:6px 11px}.legend{font-size:11px;gap:4px 8px}
+      .compass{top:8px;left:8px;padding:3px 6px}
+    }
+    @media(max-height:520px) and (orientation:landscape){
+      .stage{height:68svh;min-height:180px}.layout{padding-top:8px}.guide{margin:5px 0}
+    }
+    #map .sector-name{font-size:8.5px;letter-spacing:.3px}
+  </style>
+  <link rel="stylesheet" href="assets/night.css">
+  <script src="assets/campus-lighting.js"></script>
+</head>
+<body class="campusPlan">
+  <header><div><div class="school">上海电力大学</div><h1>临港校区平面图</h1></div><div class="planActions"><button type="button" id="btnNight" aria-label="校园夜景" aria-pressed="false" title="切换至校园夜景">夜景</button><a class="back" href="index.html">返回三维校园</a></div></header>
+  <main class="layout">
+    <section class="mapcol" aria-label="互动平面图">
+      <div class="stage"><svg id="map" aria-label="北向校园示意图，可拖动并缩放。用地点列表也可定位。" tabindex="0"></svg><span class="compass" aria-hidden="true">↑ 北</span></div>
+      <div class="tools">
+        <div class="controls" aria-label="地图缩放">
+          <button type="button" id="zoom-in"><span class="icon">＋</span> 放大</button>
+          <button type="button" id="zoom-out"><span class="icon">−</span> 缩小</button>
+          <button type="button" id="reset">全校</button>
+          <button type="button" id="shuttle" aria-pressed="false" aria-controls="route-stops">教工班车</button>
+        </div>
+        <div class="legend" aria-label="图例"><span class="academic"><i></i>教学科研</span><span class="housing"><i></i>公寓</span><span class="service"><i></i>公共服务</span><span class="sport"><i></i>体育</span></div>
+      </div>
+      <p id="route-stops" hidden>① 操场与一教之间　② 学术楼北侧泰山石旁　③ 经外楼东侧的文科学部站。校内线路自 2026 年 11 月 23 日起经尚电环路北段。</p>
+    </section>
+    <aside aria-label="地点与资料">
+      <div class="picker"><label for="places">定位地点</label><select id="places"><option value="">查看全校</option></select></div>
+      <div class="detail" aria-live="polite"><h2 id="place-name">全校总览</h2><p id="place-detail">图文信息中心在冬涟河西岸。一号门通往东侧沪城环路，二、三号门通往南侧玉柏路，八号门临花柏路。</p><a id="place-3d" hidden>在三维校园查看 →</a></div>
+      <p class="guide">点选建筑查看名称。拖动可平移，双指或滚轮可缩放。</p>
+      <button type="button" id="sources" class="source-btn">制图说明与资料</button>
+    </aside>
+  </main>
+  <dialog id="source-panel" aria-labelledby="source-title"><h2 id="source-title">制图说明与资料</h2>
+    <p>依据招生办校区平面图绘制，结合三期工程资料及 2026 年 11 月 20 日发布的两份校内交通图更新。建筑轮廓、距离、绿地及部分服务点为示意。既有建筑沿用平面图编号。</p>
+    <ul>
+      <li><a href="https://zs.shiep.edu.cn/_upload/article/files/87/f9/1a6c507648c29c28758a9e2ab659/695bac67-fd38-42fb-980e-3b9cec4e04b8.pdf#page=4" target="_blank" rel="noopener">招生办 · 校区平面图（2020 年指南，第 4 页）</a></li>
+      <li><a href="https://lgxq.shiep.edu.cn/b5/29/c378a242985/page.htm" target="_blank" rel="noopener">基建处 · 三期工程位置与建筑方案（2023）</a></li>
+      <li><a href="https://news.shiep.edu.cn/2025/0901/c6407a266441/page.htm" target="_blank" rel="noopener">学校新闻 · 三期学生公寓交付（2025）</a></li>
+      <li><a href="https://www.shiep.edu.cn/4d/a0/c6407a282016/page.htm" target="_blank" rel="noopener">学校新闻 · 电力科技大楼交付（2026）</a></li>
+      <li><a href="https://shiep.edu.cn/4a/0d/c6423a281101/page.htm" target="_blank" rel="noopener">保卫处 · 校门名称与位置（2026）</a></li>
+      <li><a href="https://www.shiep.edu.cn/56/1d/c6423a284189/page.htm" target="_blank" rel="noopener">后勤保障处 · 教工班车三处站点及北环线路图（2026 年 11 月）</a></li>
+      <li><a href="https://www.shiep.edu.cn/55/ff/c6423a284159/page.htm" target="_blank" rel="noopener">保卫处 · 科技大楼车库与八号门临时停车区域图（2026 年 11 月）</a></li>
+      <li><a href="https://www.shiep.edu.cn/4d/f7/c6424a282103/page.htm" target="_blank" rel="noopener">学生处 · 六号公寓副楼学生社区（2026 年 10 月）</a></li>
+      <li><a href="https://www.shiep.edu.cn/3f/16/c6425a278294/page.htm" target="_blank" rel="noopener">毕业生离校须知 · 体育馆附近的快递服务中心（2026 年 6 月）</a></li>
+    </ul>
+    <button type="button" id="close-sources">返回地图</button>
+  </dialog>
+  <script src="assets/campus-plan.js"></script>
+</body>
+</html>

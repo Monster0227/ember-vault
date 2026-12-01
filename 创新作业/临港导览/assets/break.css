@@ -1,0 +1,20 @@
+.breakCard{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(56px + var(--foot));z-index:6;width:min(332px,calc(100vw - 28px));max-height:min(68vh,560px);overflow:auto;padding:10px 12px 12px;background:var(--paper);border:1px solid #bdcdcb;border-radius:12px;box-shadow:var(--shadow);color:var(--ink)}
+.breakHead{display:flex;align-items:center;gap:8px}.breakHead strong{font-size:15px;letter-spacing:.02em}.breakHead button{margin-left:auto;min-height:36px;padding:0 8px;color:var(--blue);font-weight:700}
+#breakToday{margin:6px 0 8px;font-size:12px;line-height:1.4;color:var(--muted)}
+#breakClasses{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}
+#breakClasses li{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:13px;line-height:1.35}
+#breakClasses li.from span,#breakClasses li.to span{font-weight:700}
+#breakClasses button,.breakActions button,#breakCard summary{min-height:32px;border-radius:7px;padding:0 8px;background:var(--tint);font-size:12px;font-weight:700}
+#breakCard label{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px;font-weight:700}
+#breakCard select,#breakCard input,#breakCard textarea{flex:1;min-width:0;border:1px solid var(--line);border-radius:7px;background:#f0f4f2;color:inherit;padding:6px 8px;font:inherit}
+#breakGap{flex:0 0 64px}
+.breakActions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#breakGo{background:var(--blue);color:#fff;min-height:40px;padding:0 14px;border-radius:7px;font-weight:700}
+#breakResult{margin:0;font-size:14px;line-height:1.5}
+#breakResult[data-code="ok"],#breakResult[data-code="same"]{color:#0f6b45}
+#breakResult[data-code="tight"]{color:#8a5a10}
+#breakResult[data-code="early"]{color:#9d2c22}
+#breakCard details{margin-top:8px;font-size:13px}
+#breakCard textarea{display:block;width:100%;margin-top:6px}
+#breakClasses em{color:var(--muted);font-style:normal;font-size:12px}
+@media(max-width:760px){.breakCard{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));width:auto;bottom:calc(118px + var(--foot));max-height:42vh}}

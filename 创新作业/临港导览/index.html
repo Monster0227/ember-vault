@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8faf9">
+<title>上海电力大学临港校区 · Three.js 三维导览</title>
+<script src="assets/campus-lighting.js"></script>
+<link rel="stylesheet" href="assets/guide.css">
+<link rel="stylesheet" href="assets/transit.css">
+<link rel="stylesheet" href="assets/night.css">
+<link rel="stylesheet" href="assets/break.css">
+</head>
+<body>
+<svg class="symbols" aria-hidden="true"><defs><symbol id="i-campus" viewBox="0 0 24 24"><path d="M2 20h20M4 19V9l6-3v13m0-14 6-3v17m0-12 4 2v10M7 10v1m0 2v1m6-7v1m0 2v1m0 2v1m5-3v2"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M3 4h7c1 0 2 1 2 2 0-1 1-2 2-2h7v15h-7c-1 0-2 1-2 2 0-1-1-2-2-2H3zM12 6v15"/></symbol><symbol id="i-walk" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="m6 12 3-1 3-4 3 2 1 3 4 1m-8-5-2 7 4 3 1 4m-5-8-2 5-3 3"/></symbol><symbol id="i-tour" viewBox="0 0 24 24"><path d="m3 10 18-7-7 18-3-8zM11 13 21 3"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-9 10 9 4 9-4m-18 4 9 4 9-4"/></symbol><symbol id="i-set" viewBox="0 0 24 24"><path d="M3 6h6m4 0h8M3 12h12m4 0h2M3 18h2m4 0h12"/><circle cx="11" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.3 14.4A8.7 8.7 0 0 1 9.6 3.7 8.7 8.7 0 1 0 20.3 14.4Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v16l-7 3-6-3-7 3zm7-3v16m6-13v16"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16m-8-8v16"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></symbol><symbol id="i-overcast" viewBox="0 0 24 24"><path d="M7.2 18a4.7 4.7 0 0 1-.4-9.4 6.4 6.4 0 0 1 12.1 1.9A3.8 3.8 0 0 1 18 18z"/></symbol><symbol id="i-fog" viewBox="0 0 24 24"><path d="M6 12a3.1 3.1 0 0 1 .4-6.1A5.2 5.2 0 0 1 16 7.8a3 3 0 1 1 1 5.8M3 16h12m3 0h3M5 20h14"/></symbol><symbol id="i-rain" viewBox="0 0 24 24"><path d="M6 14a4 4 0 1 1 .7-7.9A5.7 5.7 0 0 1 17.5 8a3.3 3.3 0 0 1 .4 6M8 16l-1.4 3m6.6-3-1.4 3m6.5-3-1.4 3"/></symbol><symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.4 7l17.2 10M3.4 17 20.6 7M9.6 4.2 12 6.4l2.4-2.2m-4.8 15.6 2.4-2.2 2.4 2.2M4 10l3-.5.2-3.1m9.6 11.2.2-3.1 3-.5M4 14l3 .5.2 3.1m9.6-11.2.2 3.1 3 .5"/></symbol><symbol id="i-storm" viewBox="0 0 24 24"><path d="M6.5 14a4 4 0 1 1 .4-8 5.7 5.7 0 0 1 10.7 2 3.2 3.2 0 0 1 .5 6H16M12 11l-3.4 6H12l-1 4.5 5.3-7H13z"/></symbol></defs></svg>
+<main id="stage" aria-label="临港校区交互式三维模型"></main>
+<div id="hud">
+  <header class="topbar pe">
+    <div class="identity"><span class="brandMark"><svg class="ico" aria-hidden="true"><use href="#i-campus"></use></svg></span><div><h1>上海电力大学</h1><p>临港校区 · 三维导览</p></div></div>
+    <nav class="navActions" aria-label="浏览校园">
+      <button type="button" id="btnHome" class="mode on" title="回到全校总览"><svg class="ico" aria-hidden="true"><use href="#i-orbit"></use></svg><span>全校总览</span></button>
+      <button type="button" id="btnInfo" class="mode" aria-controls="infoList" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg><span>建筑目录</span></button>
+      <button type="button" id="btnWalk" class="mode" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-walk"></use></svg><span>步行漫游</span></button>
+      <button type="button" id="btnTour" class="mode" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-tour"></use></svg><span>自动巡航</span></button>
+    </nav>
+    <div class="topExtras"><button type="button" id="btnNight" aria-label="校园夜景" aria-pressed="false" title="切换至校园夜景"><svg class="ico" aria-hidden="true"><use href="#i-moon"></use></svg><span>夜景</span></button><a class="planLink" href="plan.html"><svg class="ico" aria-hidden="true"><use href="#i-map"></use></svg><span>平面图</span></a>
+    <button type="button" id="btnSettings" aria-controls="panel" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-set"></use></svg><span>设置</span></button></div>
+  </header>
+  <aside class="infoList drawer pe" id="infoList" aria-labelledby="listTitle">
+    <div class="drawerTitle"><h2 id="listTitle">建筑目录</h2><button type="button" id="btnListClose" class="iconButton" aria-label="收起建筑目录"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
+    <button class="landmark" type="button" id="libraryShortcut" aria-label="定位图文信息中心">
+      <img src="assets/library-photo.png" alt="图文中心玻璃立面前的橙色风车" width="960" height="540">
+      <span class="landmarkText"><small>A0</small><strong>图文信息中心</strong></span><span class="landmarkGo"><svg class="ico" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+    </button>
+    <button type="button" class="readingShortcut" id="visitReadingRoom"><svg class="ico" aria-hidden="true"><use href="#i-eye"></use></svg>走进图文中心阅览室<svg class="ico" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+    <label class="searchBox"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg><input id="buildingSearch" type="search" placeholder="搜索楼名或编号" aria-label="搜索楼名或编号" autocomplete="off"></label>
+    <div class="ilBody" id="ilBody"></div><p id="listEmpty" hidden>没有找到建筑，试试楼名或编号。</p>
+    <footer class="address"><svg class="ico" aria-hidden="true"><use href="#i-pin"></use></svg>上海市浦东新区沪城环路 1851 号</footer>
+  </aside>
+  <aside class="infoCard drawer pe" id="infoCard" aria-labelledby="icName">
+    <div class="detailHeading"><b id="icCode"></b><h2 id="icName"></h2><button type="button" id="icClose" class="iconButton" aria-label="关闭建筑资料"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
+    <div class="viewAngles" role="group" aria-label="建筑观察角度"><button type="button" id="viewFront">正面视角</button><button type="button" id="viewBird">鸟瞰视角</button><span id="icHint"></span></div>
+    <div class="buildingDetails"><div class="icSub" id="icSub"></div><div class="icFloors" id="icFloors"></div><p class="icNote" id="icNote"></p></div>
+    <button type="button" id="btnNightView" hidden>从街边看夜景</button>
+    <button type="button" id="btnSkywalk" hidden>从河东走天桥</button>
+    <div class="icFoot"><button type="button" class="primary" id="btnEnterBuilding"><svg class="ico" aria-hidden="true"><use href="#i-walk"></use></svg>进入建筑</button><button type="button" id="btnWalkHere">楼前步行</button><button type="button" id="btnInterior">查看楼层</button></div>
+  </aside>
+  <aside class="interior drawer pe" id="interior" aria-labelledby="ivName">
+    <div class="detailHeading"><b id="ivCode"></b><h2 id="ivName"></h2><button type="button" id="ivClose" class="iconButton" aria-label="退出楼内视图"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
+    <div class="ivSub"><span id="ivSub"></span><em id="ivTier"></em></div>
+    <div class="ivFloors" id="ivFloors"></div>
+    <div class="ivMeta"><span>房间 <b id="ivRoomsN">—</b></span><span>层高 <b id="ivFloorH">—</b> m</span><span>面积 <b id="ivArea">—</b> m²</span></div>
+    <div class="ivRooms" id="ivRoomList"></div><div class="ivDetail" id="ivDetail"></div>
+    <div class="roomActions"><button type="button" id="roomEnter" class="primary"><svg class="ico" aria-hidden="true"><use href="#i-eye"></use></svg>进入房间</button><span>点选房间可近看陈设</span></div>
+  </aside>
+  <aside id="roomBar" class="roomBar pe" aria-label="室内步行" hidden><div><small id="roomBuilding"></small><strong id="roomName"></strong><span id="roomOccupants" hidden></span><span class="fineHint">WASD 移动 · 拖动环顾</span><span class="touchHint">方向键移动 · 滑动环顾</span></div><button type="button" id="roomBack">返回楼层</button></aside>
+  <aside class="panel drawer pe" id="panel" aria-labelledby="settingsTitle">
+    <div class="drawerTitle"><h2 id="settingsTitle">场景设置</h2><button type="button" id="btnSettingsClose" class="iconButton" aria-label="关闭场景设置"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></div>
+    <div class="panelScroll">
+      <fieldset><legend>三维画质</legend><div class="choices qualityChoices" aria-label="三维画质"><button type="button" data-quality="auto" aria-pressed="true">自动</button><button type="button" data-quality="smooth" aria-pressed="false">流畅</button><button type="button" data-quality="detail" aria-pressed="false">精细</button></div></fieldset>
+      <fieldset><legend>季节</legend><div class="choices"><button data-season="spring">春</button><button data-season="summer">夏</button><button data-season="autumn">秋</button><button data-season="winter">冬</button></div></fieldset>
+      <fieldset><legend>天气</legend><div class="choices weatherChoices"><button type="button" data-weather="clear"><svg class="ico" aria-hidden="true"><use href="#i-sun"></use></svg>晴天</button><button type="button" data-weather="overcast"><svg class="ico" aria-hidden="true"><use href="#i-overcast"></use></svg>阴天</button><button type="button" data-weather="fog"><svg class="ico" aria-hidden="true"><use href="#i-fog"></use></svg>雾天</button><button type="button" data-weather="rain"><svg class="ico" aria-hidden="true"><use href="#i-rain"></use></svg>降雨</button><button type="button" data-weather="snow"><svg class="ico" aria-hidden="true"><use href="#i-snow"></use></svg>降雪</button><button type="button" data-weather="storm"><svg class="ico" aria-hidden="true"><use href="#i-storm"></use></svg>雷暴</button></div></fieldset>
+      <label class="sliderLabel" for="sTime">场景时间<b id="vTime">15:24</b></label><input type="range" aria-label="场景时间" id="sTime" min="0" max="24" step="0.05" value="15.4"><div id="precipControls" hidden><label class="sliderLabel" for="sRain"><span id="precipLabel">降水强度</span><b id="vRain">25%</b></label><input type="range" id="sRain" min="0" max="1" step="0.01" value="0.25"></div><label class="sliderLabel" for="sExp">曝光<b id="vExp">1.12</b></label><input type="range" aria-label="曝光" id="sExp" min="0.4" max="2.2" step="0.01" value="1.12"><label class="sliderLabel" for="sBloom">泛光<b id="vBloom">0.22</b></label><input type="range" aria-label="泛光" id="sBloom" min="0" max="2.5" step="0.01" value="0.22">
+      <fieldset><legend>显示与声音</legend><div class="switches"><button data-sw="shadows" class="sw on">建筑阴影</button><button data-sw="neon" class="sw on">夜间灯光</button><button data-sw="peds" class="sw on">校园行人</button><button data-sw="traffic" class="sw on">校内车辆</button><button data-sw="audio" class="sw ">环境音</button><button data-sw="reflection" class="sw on">水面与路面反射</button><button id="btnPath" class="sw ghost">行人路网</button><button id="btnAuto" class="sw ghost">自动时间</button></div></fieldset>
+      <div class="settingsExtras"><button id="btnPhoto">保存照片</button><button id="btn4k">导出 4K</button><button id="btnUI">隐藏界面</button></div>
+      <details class="sources"><summary>模型与资料来源</summary><p>截至 2026 年 11 月，依据校方平面图、实景与交付报道建模。楼栋间距、楼层功能分布和室内排布为导览示意。</p><a href="https://www.shiep.edu.cn/2b/d3/c4977a273363/page.htm" target="_blank" rel="noreferrer">图文中心实景摄影 · 上海电力大学</a><a href="https://polyhaven.com/textures" target="_blank" rel="noreferrer">地表与室内扫描材质 · Poly Haven</a><a href="https://lgxq.shiep.edu.cn/b5/29/c378a242985/page.htm" target="_blank" rel="noreferrer">三期工程位置与外观</a><a href="https://news.shiep.edu.cn/2025/0901/c6407a266441/page.htm" target="_blank" rel="noreferrer">三期学生公寓交付</a><a href="https://www.shiep.edu.cn/4d/a0/c6407a282016/page.htm" target="_blank" rel="noreferrer">电力科技大楼交付</a></details>
+      <details class="tele"><summary>运行信息</summary><div>帧率<b id="tFps">—</b></div><div>绘制调用<b id="tCalls">—</b></div><div>三角面<b id="tTris">—</b></div><div>降水粒子<b id="tParts">—</b></div><div>行人 / 车辆<b id="tAgents">—</b></div><div>寻路节点 / 边<b id="tGraph">—</b></div><i id="tMeter"></i><span id="statusTxt"></span></details>
+    </div>
+  </aside>
+  <div class="mapTools pe"><div class="compass" title="地理北向"><small>北</small><span id="compassNeedle"></span></div>
+    <div class="zoomSet"><button type="button" id="btnZoomIn" aria-label="放大地图"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg><span>放大</span></button><button type="button" id="btnZoomOut" aria-label="缩小地图"><svg class="ico" aria-hidden="true"><use href="#i-minus"></use></svg><span>缩小</span></button></div>
+    <button type="button" id="btnLabels" class="labelSwitch on" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-layers"></use></svg><span>楼名</span></button>
+  </div>
+  <div class="mini pe" id="miniWrap"><div><strong>方位图</strong><span>点图定位</span></div><canvas id="minimap" aria-label="校园方位图"></canvas></div>
+  <nav id="quickPlaces" class="quickPlaces pe" aria-label="快速定位" hidden>
+    <span>快速定位</span><div><button data-place="A0">图文中心</button><button data-place="A9">电力科技大楼</button><button data-place="D2">综合体育馆</button></div>
+  </nav>
+  <nav id="tourControls" class="tourControls pe" aria-label="巡航控制" hidden>
+    <div class="tourStop" aria-live="polite" aria-atomic="true"><small id="tourCounter"></small><strong id="tourTitle"></strong></div>
+    <div class="tourButtons"><button type="button" id="tourPrev" aria-label="上一站"><svg class="ico" aria-hidden="true"><use href="#i-left"></use></svg>上一站</button><button type="button" id="tourPlay" aria-pressed="false"><span>暂停</span></button><button type="button" id="tourNext" aria-label="下一站">下一站<svg class="ico" aria-hidden="true"><use href="#i-right"></use></svg></button></div>
+  </nav>
+  <div class="viewFoot"><span class="viewName" id="viewName">校园全景</span><span class="weatherIcon"><svg class="ico" aria-hidden="true"><use href="#i-sun"></use></svg></span><span id="timeChipTxt">15:24</span><span id="weatherName">晴</span></div>
+  <div class="gestureHint"><span class="fineHint">拖动旋转　·　滚轮缩放　·　右键平移</span><span class="touchHint">单指旋转　·　双指缩放或平移</span></div>
+  <div class="walkhint" id="walkHint">WASD 移动　·　E 开门　·　F 退出</div>
+  <div id="doorActions" class="doorActions pe" hidden><button type="button" id="useDoor"><kbd>E</kbd><span></span></button><button type="button" id="floorDown" hidden>下一层</button></div>
+  <div class="walkmove pe" id="walkMove"><button type="button" id="walkFwd" aria-label="前进"><svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg><span>前进</span></button><button type="button" id="walkLeft" aria-label="左移"><svg class="ico" aria-hidden="true"><use href="#i-left"></use></svg><span>左移</span></button><button type="button" id="walkBack" aria-label="后退"><svg class="ico" aria-hidden="true"><use href="#i-down"></use></svg><span>后退</span></button><button type="button" id="walkRight" aria-label="右移"><svg class="ico" aria-hidden="true"><use href="#i-right"></use></svg><span>右移</span></button></div>
+</div>
+<section id="breakCard" class="breakCard pe" aria-label="课间判断">
+  <div class="breakHead"><strong>下一节来不来得及</strong><button type="button" id="breakToggle" aria-expanded="true">收起</button></div>
+  <div id="breakBody">
+    <p id="breakToday"></p>
+    <ul id="breakClasses"></ul>
+    <label>从<select id="breakFrom" aria-label="出发的楼"></select></label>
+    <label>到<select id="breakTo" aria-label="下一节的楼"></select></label>
+    <label>课间<input id="breakGap" type="number" min="0" max="180" value="15" inputmode="numeric">分钟</label>
+    <div class="breakActions"><button type="button" id="breakGo">带我过去</button><button type="button" id="breakSample">二教到数理 · 15 分钟</button></div>
+    <p id="breakResult" role="status"></p>
+    <details>
+      <summary>换成自己的课表</summary>
+      <textarea id="breakPaste" rows="4" placeholder="机械设计基础 二教206 周二 1-2&#10;物理实验 A 数理B2楼 周二 3-4"></textarea>
+      <div class="breakActions"><button type="button" id="breakApply">用这份课表</button><button type="button" id="breakReset">恢复示例</button></div>
+    </details>
+  </div>
+</section>
+<button type="button" id="btnRestore" class="restore" hidden><svg class="ico" aria-hidden="true"><use href="#i-eye"></use></svg>显示界面</button>
+<div id="tag"></div><div id="toast" role="status"></div><div class="crosshair" id="crosshair"></div>
+<div id="loader" role="status"><span class="brandMark"><svg class="ico" aria-hidden="true"><use href="#i-campus"></use></svg></span><h2>临港校区导览</h2><div class="ldbar"><i id="ldbar"></i></div><p id="ldstep">正在准备校园模型…</p><a href="plan.html">打开轻量平面图 <svg class="ico" aria-hidden="true"><use href="#i-arrow"></use></svg></a></div>
+<script src="three.min.js"></script>
+<script src="js/00-util.js"></script>
+<script src="assets/surface-textures.js"></script>
+<script src="js/08-surfaces.js"></script>
+<script src="js/10-fx.js"></script>
+<script src="js/20-sky.js"></script>
+<script src="js/28-landscape.js"></script>
+<script src="js/29-facades.js"></script>
+<script src="js/30-world.js"></script>
+<script src="js/31-energy-parking.js"></script>
+<script src="js/32-skywalk.js"></script>
+<script src="js/34-furnishings.js"></script>
+<script src="js/35-buildings.js"></script>
+<script src="js/36-stairwells.js"></script>
+<script src="js/36-interiors.js"></script>
+<script src="js/37-doors.js"></script>
+<script src="js/38-static-batch.js"></script>
+<script src="js/39-gallery.js"></script>
+<script src="js/40-vehicles.js"></script>
+<script src="js/41-gates.js"></script>
+<script src="js/42-transit.js"></script>
+<script src="js/50-npcs.js"></script>
+<script src="js/60-weather.js"></script>
+<script src="js/70-ui.js"></script>
+<script src="js/72-room-view.js"></script>
+<script src="js/90-main.js"></script>
+<script src="js/95-guide.js"></script>
+<script src="js/96-break.js"></script>
+</body></html>
