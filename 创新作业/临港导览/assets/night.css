@@ -1,0 +1,50 @@
+#btnNight {min-width:44px; min-height:44px}
+.planActions {display:flex; align-items:center; gap:6px}
+.planActions #btnNight {padding:5px 11px}
+@media (max-width:380px) {
+  .topExtras :is(button,.planLink) {flex-direction:column; justify-content:center; gap:0; min-width:44px; padding-inline:3px; line-height:1.22}
+  .campusPlan header {padding-inline:9px; gap:5px}
+  .planActions .back {padding-inline:7px}
+}
+@media (min-width:781px) and (max-width:985px) {
+  .topbar {gap:7px; padding-inline:9px}
+  .topbar .navActions {padding-left:5px}
+  .topbar :is(.navActions,.topExtras) :is(button,a) {gap:4px; padding-inline:6px}
+}
+html[data-light=night] {
+  color-scheme:dark; --ink:#e0e9e6; --muted:#a9bab9; --paper:#172429; --line:#35474b;
+  --blue:#91c3cf; --tint:#293d41; --shadow:0 4px 18px #0005;
+  --green:#aad2bb; --edge:#3a4b4e; --control:#233439; --selected:#30494d; --gold:#ffdaa1;
+}
+html[data-light=night] body, html[data-light=night] #loader {background:var(--paper);color:var(--ink)}
+html[data-light=night] :is(.brandMark,.detailHeading>b,.primary,.roomBar button,.tourButtons #tourPlay) {background:#285668;color:#fff}
+html[data-light=night] :is(.drawer,.mini,.mapTools .compass,.mapTools .zoomSet,.mapTools .labelSwitch,.restore,.navActions,.roomBar,.tourBar) {border-color:var(--line);background:var(--paper)}
+html[data-light=night] :is(.searchBox,.ivDetail,.viewAngles button,.ivFloors button,.choices button,.switches button,.settingsExtras button,.tourButtons button,.readingShortcut,.walkmove button,.quickPlaces button,.icFoot :is(#btnInterior,#btnWalkHere),#btnSkywalk:not([hidden]),#btnNightView:not([hidden]),.ilBody .row b) {background:var(--control);color:var(--ink);border-color:var(--line)}
+html[data-light=night] :is(.navActions button.on,.navActions button[aria-expanded=true],.topExtras button[aria-expanded=true],.choices button.on,.switches button.on,.ivFloors button.on,.ivRooms .r.act,.ilBody .row.act,.qualityChoices button[aria-pressed=true],.viewAngles button[aria-pressed=true],.walkmove button.held) {color:#cef1e9;background:var(--selected)}
+html[data-light=night] #btnNight[aria-pressed=true] {color:var(--gold);background:#443c2e;box-shadow:inset 0 0 0 1px #756347}
+html[data-light=night] :is(.viewFoot,.gestureHint,.walkhint,.compass,.restore) {color:var(--ink);background:#18262bef;border-color:var(--line);text-shadow:none}
+html[data-light=night] :is(.quickPlaces>span,.mini>div,.sources a,#loader a) {color:#c2d9d9}
+html[data-light=night] #minimap {filter:brightness(.74) saturate(.78)}
+html[data-light=night] #transitPanel:not(.transitShortcut) {background:var(--paper);color:var(--ink);border-color:var(--line)}
+html[data-light=night] #transitPanel.transitShortcut button {background:#20373a;color:#d9efea;border-color:#739694}
+html[data-light=night] .walkmove button {background:#1b3036ed;border-color:#607a80;color:#ecf6f2}
+html[data-light=night] #transitPanel #transitSpeed {background:#304649;color:#e3ede9;border-color:#678782}
+html[data-light=night] #transitPanel :is(small,label) {color:var(--muted)}
+html[data-light=night] :is(#transitDestination,.campusPlan button,.campusPlan .back,.campusPlan select,.campusPlan dialog) {background:var(--control);color:var(--ink);border-color:var(--line)}
+html[data-light=night] .campusPlan header {background:#122323}
+html[data-light=night] .campusPlan .stage {border-color:var(--line);background:#182528}
+html[data-light=night] #route-stops {color:#edc5a9}
+html[data-light=night] .campusPlan .academic {--fill:#486462;--stroke:#87a69b}
+html[data-light=night] .campusPlan .housing {--fill:#857045;--stroke:#c5ab71}
+html[data-light=night] .campusPlan .service {--fill:#855e51;--stroke:#c29882}
+html[data-light=night] .campusPlan .sport {--fill:#416849;--stroke:#83ae81}
+html[data-light=night] #map [fill="#eaf1e9"] {fill:#182528}
+html[data-light=night] #map [fill="#d3e4cc"] {fill:#293a32;stroke:#536a5b}
+html[data-light=night] #map [fill="#d0d9c9"] {fill:#414f46}
+html[data-light=night] #map :is([fill="#8fc191"],[fill="#a7c59a"]) {fill:#3b5b49}
+html[data-light=night] #map :is([stroke="#91bbb3"],[stroke="#8cc8d1"],[stroke="#9ad1d6"]) {stroke:#397183}
+html[data-light=night] #map :is([stroke="#c5d0c3"],[stroke="#bcc9b7"],[stroke="#a4afa2"]) {stroke:#384749}
+html[data-light=night] #map :is([stroke="#f8f4df"],[stroke="#f3f5e9"],[stroke="#f1f1df"],[stroke="#f4f1df"]) {stroke:#68766a}
+html[data-light=night] #map :is(.map-code,.map-name,.area-name,.road-name) {fill:#e4ebe1;stroke:#273c36}
+html[data-light=night] #map .river-name {fill:#d4e9e8;stroke:#37606c}
+html[data-light=night] #map .building.active .outline {fill:#ae7d37;stroke:#ffdd9e}

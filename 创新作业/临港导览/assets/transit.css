@@ -1,0 +1,17 @@
+#transitPanel{position:absolute;top:calc(var(--top) + 12px);left:max(16px,env(safe-area-inset-left));z-index:3;max-width:calc(100% - 86px);display:grid;gap:8px;align-items:center;padding:12px;background:var(--paper);border:1px solid #adbfba;border-radius:10px;box-shadow:var(--shadow);color:#183a36}
+#transitPanel[hidden],#transitPanel [hidden]{display:none}
+.transitMessage{display:grid;gap:3px}.transitMessage strong{font-size:15px;line-height:1.3}.transitMessage small{font-size:12px;color:#48625b}
+#transitPanel .transitButtons{display:flex;gap:6px}
+#transitPanel :is(button,select){min-height:44px;border-radius:6px;font:600 14px "Microsoft YaHei UI",sans-serif}
+#transitPanel button{padding:0 13px;background:#205e55;color:white}
+#transitPanel #transitSpeed{background:#e4eee8;color:#24534a;border:1px solid #b7ccc2}
+#transitPanel #transitSpeed[aria-pressed=true]{background:#cfdfd1}
+#transitPanel.transitShortcut{padding:0;border:none;background:transparent}
+#transitPanel.transitShortcut .transitMessage{display:none}
+#transitPanel.transitShortcut button{border:1px solid #afc4bc;background:var(--paper);color:#22534b}
+#transitDestination{display:flex;gap:8px;align-items:center;font-size:12px}
+#transitDestination select{min-width:0;flex:1;color:#264f45;background:#f8faf6;border:1px solid #acc1b8;padding:0 7px}
+body.onCampusBus :is(.walkmove,#walkHint,#doorActions){display:none!important}
+#hud:has(.panel.open,.infoList.open,.infoCard.open) #transitPanel{visibility:hidden}
+@media(max-width:780px),(max-height:520px) and (pointer:coarse){#transitPanel{left:max(9px,env(safe-area-inset-left));top:calc(var(--top) + 9px);padding:9px;gap:6px}#transitPanel.transitShortcut{padding:0}}
+
