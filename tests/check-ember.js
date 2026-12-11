@@ -15,7 +15,7 @@ function node(id) {
 const sandbox = {
   document:{getElementById:node, querySelectorAll:() => [], addEventListener:noop},
   innerWidth:1100, innerHeight:620, devicePixelRatio:1,
-  localStorage:{getItem:k => storage[k], setItem:(k,v) => storage[k]=v},
+  localStorage:{getItem:k => storage[k]??null, setItem:(k,v) => storage[k]=v},
   addEventListener:(event,fn) => listeners[event]=fn,
   requestAnimationFrame:noop, console, Math, Set
 };
@@ -23,7 +23,7 @@ sandbox.window=sandbox;
 sandbox.matchMedia=() => ({matches:false});
 let code=fs.readFileSync(require('path').join(__dirname,'../dist/js/ember.js'),'utf8');
 // Instrument only this VM instance; no test controls are shipped in the browser.
-code=code.replace(/\}\)\(\);\s*$/, 'window.test={step,action,hurt,strike,killEnemy,startChapter,finish,reset,respawn,loadStage,retryStage,STAGES,TALK,get bag(){return bag},get relics(){return relics},get keepsakes(){return keepsakes},get sel(){return sel},set sel(v){sel=v},get offers(){return offers},get flags(){return flags},get run(){return run},get codex(){return codex},get thrown(){return thrown},get breakables(){return breakables},get hazards(){return hazards},get loot(){return loot},get floats(){return floats},get gateK(){return gateK},get talk(){return talk},set introSeen(v){introSeen=v},get player(){return p},get enemies(){return enemies},get shots(){return shots},get waves(){return waves},get orbs(){return orbs},get fx(){return fx},get chunks(){return chunks},get platforms(){return platforms},get chests(){return chests},get state(){return state},get score(){return score},get stage(){return stage},get unlocked(){return unlocked},set unlocked(v){unlocked=v},get L(){return L},get embers(){return embers},set embers(v){embers=v},get checkpoint(){return checkpoint},get credits(){return credits},get cine(){return cine},get traps(){return traps},get lamps(){return lamps},get clears(){return clears},set clears(v){clears=v},get cycle(){return cycle},set cycle(v){cycle=v},useSkill,get secrets(){return secrets},hasMap,parseLine,relicPool,gainShard,gainBlueprint,startTutorial,finishTutorial,TUTORIAL,CHARS,SKILLS,showMenu,startJourney,continueRun,finishRebind,SONGS,set tutorialDone(v){tutorialDone=v},get settings(){return settings},get BIND(){return BIND},set rebinding(v){rebinding=v},get cam(){return cam},set cam(v){cam=v}};})();');
+code=code.replace(/\}\)\(\);\s*$/, 'window.test={step,action,hurt,strike,killEnemy,startChapter,startChallenge,finish,reset,respawn,loadStage,retryStage,STAGES,TALK,get bag(){return bag},get relics(){return relics},get keepsakes(){return keepsakes},get sel(){return sel},set sel(v){sel=v},get offers(){return offers},get flags(){return flags},get run(){return run},get codex(){return codex},get thrown(){return thrown},get breakables(){return breakables},get hazards(){return hazards},get loot(){return loot},get floats(){return floats},get gateK(){return gateK},get talk(){return talk},set introSeen(v){introSeen=v},get player(){return p},get enemies(){return enemies},get shots(){return shots},get waves(){return waves},get orbs(){return orbs},get fx(){return fx},get chunks(){return chunks},get platforms(){return platforms},get chests(){return chests},get state(){return state},get score(){return score},get stage(){return stage},get unlocked(){return unlocked},set unlocked(v){unlocked=v},get L(){return L},get embers(){return embers},set embers(v){embers=v},get checkpoint(){return checkpoint},get credits(){return credits},get cine(){return cine},get traps(){return traps},get lamps(){return lamps},get clears(){return clears},set clears(v){clears=v},get cycle(){return cycle},set cycle(v){cycle=v},useSkill,get secrets(){return secrets},hasMap,parseLine,relicPool,gainShard,gainBlueprint,startTutorial,finishTutorial,TUTORIAL,CHARS,SKILLS,showMenu,startJourney,continueRun,finishRebind,SONGS,set tutorialDone(v){tutorialDone=v},get settings(){return settings},get BIND(){return BIND},set rebinding(v){rebinding=v},get cam(){return cam},set cam(v){cam=v}};})();');
 vm.runInNewContext(code,sandbox);
 const t=sandbox.test;
 function advance(seconds) { for(let i=0;i<Math.ceil(seconds*120);i++)t.step(1/120); }
@@ -33,7 +33,7 @@ function finishTalk() { for(let i=0;i<60&&t.state==='talk';i++)press('KeyE'); }
 function finishCine() { for(let i=0;i<600&&t.state==='cine';i++)t.step(1/60); }
 const FINAL=t.STAGES.length-1, stageOf=theme=>t.STAGES.findIndex(s=>s.theme===theme&&!s.arena&&!s.rest),firstRest=()=>t.STAGES.findIndex(s=>s.rest&&s.restNo===0);
 let passed=0;
-function test(name,fn) { t.reset();fn();passed++;console.log('PASS '+name); }
+function test(name,fn) { t.showMenu();Object.keys(storage).filter(k=>k.startsWith('ember:safe:')||k==='ember:save').forEach(k=>delete storage[k]);t.reset();fn();passed++;console.log('PASS '+name); }
 test('movement, landing, double jump and no third jump',()=>{
   press('KeyD');advance(.4);release('KeyD');assert(t.player.x>190);
   t.action('jump');advance(.08);assert(t.player.y<428);assert.equal(t.player.jumps,1);
@@ -407,7 +407,7 @@ test('completed tutorial leads to progressive skills',()=>{t.tutorialDone=true;
   t.loadStage(stageOf('sewers'));advance(.05);assert.equal(t.run.awakened,2);
   t.loadStage(stageOf('ramparts'));advance(.05);assert.equal(t.run.awakened,3);
 });
-test('the tutorial cannot kill you and, opened from the title screen, flows into the first level',()=>{
+test('the standalone tutorial cannot kill you, returns to title, and never creates a journey',()=>{
   t.startTutorial(true);assert(t.L.tutorial);
   for (const id of ['knife','bomb','frost']) {
     t.sel=id;const before=t.bag[id];assert(before>0);
@@ -417,7 +417,7 @@ test('the tutorial cannot kill you and, opened from the title screen, flows into
   t.useSkill(2);assert(t.player.ringT>0);
   t.useSkill(3);t.useSkill(3);assert.equal(t.thrown.filter(o=>o.k==='soul').length,2);assert.equal(t.player.soul,3);
   t.player.hp=20;t.player.inv=0;t.hurt(10,0);assert.equal(t.player.hp,20,'never below one ghost');assert.equal(t.state,'play');
-  t.player.x=t.L.exit+25;t.player.y=428;t.player.vy=0;advance(1);assert.equal(t.stage,0);finishTalk();assert.equal(t.state,'play');
+  t.player.x=t.L.exit+25;t.player.y=428;t.player.vy=0;advance(1);assert.equal(t.state,'menu');assert.equal(storage['ember:safe:journey'],undefined);
 });
 test('skills sit on 1 / 2 / 3 and cost one, two or three soul',()=>{
   t.enemies.forEach((e,i)=>{if(i)e.dead=true;});const e=t.enemies[0];e.cd=99;e.hp=e.max=500;t.player.inv=100;t.player.x=e.x-120;t.player.y=428;t.player.face=1;t.player.soul=3;
@@ -468,7 +468,7 @@ test('a new cycle makes enemies tougher and can start with an unlocked character
   t.cycle=0;t.clears=0;t.reset(false,'lamp');
 });
 test('the journey is saved at every door and can be continued from the title screen',()=>{
-  t.loadStage(stageOf('sewers'));const s=JSON.parse(storage['ember:save']);assert.equal(s.stage,stageOf('sewers'));assert.equal(s.char,'lamp');
+  t.tutorialDone=true;t.startJourney('lamp',0);finishTalk();advance(1);finishTalk();t.loadStage(stageOf('sewers'));const s=JSON.parse(storage['ember:safe:journey']);assert.equal(storage['ember:save'],undefined);assert.equal(s.stage,stageOf('sewers'));assert.equal(s.char,'lamp');
   t.showMenu();assert.equal(t.state,'menu');t.continueRun();assert.equal(t.state,'play');assert.equal(t.stage,stageOf('sewers'));
 });
 test('dialogue types with pauses at punctuation, and auto mode turns the pages itself',()=>{
@@ -476,7 +476,7 @@ test('dialogue types with pauses at punctuation, and auto mode turns the pages i
   for(let i=0;i<2000&&t.talk.shown<=comma;i++)t.step(1/120);const at=t.talk.shown;assert.equal(at,comma+1);t.step(.05);assert.equal(t.talk.shown,at,'it pauses after a comma');
   press('KeyE');assert.equal(t.talk.shown,line.length,'a press shows the whole line');
   t.settings.autoTalk=true;const i0=t.talk.i;advance(5);assert(!t.talk||t.talk.i>i0,'auto mode turns the page');t.settings.autoTalk=false;finishTalk();
-});test('chapter one challenge does not force the first-run tutorial',()=>{t.tutorialDone=false;t.startChapter(1);assert.equal(JSON.parse(storage['ember:save']).stage,0);assert.equal(t.stage,0);assert(!t.L.tutorial);assert.equal(t.state,'talk');finishTalk();assert.equal(t.state,'play');t.tutorialDone=true;});
+});test('chapter one challenge does not force the first-run tutorial',()=>{t.tutorialDone=false;t.startChallenge(t.STAGES[0]);assert.equal(JSON.parse(storage['ember:safe:challenge']).stage,0);assert.equal(storage['ember:safe:journey'],undefined);assert.equal(t.stage,0);assert(!t.L.tutorial);assert.equal(t.state,'talk');finishTalk();assert.equal(t.state,'play');t.tutorialDone=true;});
 test('portrait touch screen blocks combat and rotation resumes the same run',()=>{const x=t.player.x;t.settings.touch='show';sandbox.innerWidth=375;sandbox.innerHeight=812;listeners.resize();assert.equal(nodes['rotate-screen'].hidden,false);press('KeyD');advance(.5);t.action('attack');assert.equal(t.player.x,x);assert.equal(t.player.attack,0);release('KeyD');sandbox.innerWidth=812;sandbox.innerHeight=375;listeners.resize();assert.equal(nodes['rotate-screen'].hidden,true);press('KeyD');advance(.2);release('KeyD');assert(t.player.x>x);t.settings.touch='auto';sandbox.innerWidth=1100;sandbox.innerHeight=620;listeners.resize();});
 test('first journey starts as the lamp bearer and enters the furnace before level one',()=>{t.clears=0;t.tutorialDone=false;t.startJourney('bow',2);assert.equal(t.player.char,'lamp');assert.equal(t.talk.lines,t.TALK.prologue);finishTalk();advance(1);assert(t.L.tutorial);t.finishTutorial();advance(1);assert.equal(t.stage,0);assert(t.run.guided);finishTalk();assert.equal(t.state,'play');});
 test('later journeys retain prologue and skip the completed tutorial',()=>{t.tutorialDone=true;t.startJourney('lamp',0);assert.equal(t.talk.lines,t.TALK.prologue);finishTalk();advance(1);assert.equal(t.stage,0);assert(!t.L.tutorial);assert.equal(t.state,'talk');finishTalk();assert.equal(t.state,'play');});
