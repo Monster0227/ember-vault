@@ -605,14 +605,15 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
     else say(startTip(),5);
   }
   // 教程：从开始界面进来的，走出焚炉回到开始界面；新的旅程第一次进来的，走出焚炉就到第一层
-  function startTutorial(fromMenu){tutorialMenu=!!fromMenu;if(fromMenu)reset(true,lastChar());for(const id of USES)bag[id]=1;run.guided=false;p.soul=3;p.potions=Math.max(p.potions,1);loadStage(-1);say(L.signs[0].t(),4);}
+  function startTutorial(fromMenu){tutorialMenu=!!fromMenu;if(fromMenu){session=null;reset(true,lastChar());}for(const id of USES)bag[id]=1;run.guided=false;p.soul=3;p.potions=Math.max(p.potions,1);loadStage(-1);say(L.signs[0].t(),4);}
   function enterAfterPrologue(){
     if(tutorialDone)beginPrisonJourney();
     else startTutorial(false);
   }
   function completeTutorial(){tutorialDone=true;try{localStorage.setItem('ember:tutorial','1');}catch(e){}
-    tutorialMenu=false;const ch=p.char;reset(true,ch);beep(440,.3);beginPrisonJourney();}
+    if(tutorialMenu){tutorialMenu=false;showMenu();return;}const ch=p.char;reset(true,ch);beep(440,.3);beginPrisonJourney();}
   function beginPrisonJourney(){
+    if(session&&session.mode==='journey'&&stage===0)session.ready=true;
     run.awakened=0;run.guided=!window.emberExhibit;hudKey='';run.chapter1=true;try{run.lessonMask=Number(localStorage.getItem('ember:road-lessons'))||0;}catch(e){}saveRun();
     startTalk(CHAPTERS[0].story);
   }
@@ -668,7 +669,7 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
     shots=[];shotsPool.clear();waves=[];particles=[];particlesPool.clear();floats=[];orbs=[];fx=[];chunks=[];hazards=[];loot=[];gateK=0;sealK=L.arena?1:0;bossCardT=0;revealC=null;keys={};clearHeld();cam=0;viewY=verticalBase;shake=0;hitstop=0;paused=false;checkpoint=false;nearChest=false;nearKind='';hudKey='';bellRing=0;
     flags={};p.windUsed=false;thrown=[];offers=[];chestC=null;talk=null;talkBox.hidden=true;cine=null;credits=null;flashT=0;bandId='';
     if(L.rest){const free=relicPool().filter(id=>!relics[id]),r=rng(runSeed+n*131);shopRelic=free.length?free[Math.floor(r()*free.length)]:'';}
-    entry={hp:p.hp,max:p.max,damage:p.damage,potions:p.potions,embers:embers,score:score,kills:kills,bag:Object.assign({},bag),relics:Object.assign({},relics),keep:Object.assign({},keepsakes),skills:Object.assign({},p.skills),soul:p.soul,plateHits:p.plateHits,leechKills:p.leechKills,shards:p.shards||0,found:Object.assign({},run.found||{}),maps:Object.assign({},run.maps||{})};
+    entry=journeySnapshot();
     state='play';panel.hidden=true;panel.classList.remove('late');panelView='';hud.hidden=false;touch.hidden=!coarse();hint.hidden=true;chestBtn.hidden=true;titleT=2.6;if(!quiet)saveRun();syncHud();}
   function updateChapterButtons(){for(let i=1;i<=4;i++){const b=document.getElementById('chapter-'+i);if(b)b.disabled=i>unlocked;}}
   function unlockChapter(n){if(n<=unlocked)return;unlocked=Math.min(4,n);try{localStorage.setItem('ember:unlocked',String(unlocked));}catch(e){}updateChapterButtons();}
@@ -754,8 +755,10 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
   // 松开跳跃键时还在上升，就把上升速度砍掉一半：轻点是小跳，按住是大跳
   function jumpRelease(){if(p&&state==='play'&&!p.ground&&p.vy<-160&&p.dash<=0)p.vy*=.5;}
   addEventListener('keyup',e=>{delete keys[e.code];if(codeAct[e.code]==='jump')jumpRelease();});
-  addEventListener('blur',()=>{keys={};clearHeld();if(state==='play'&&!paused)togglePause();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};clearHeld();if(state==='play'&&!paused)togglePause();if(ac){const r=ac.suspend();if(r&&r.catch)r.catch(()=>{});}}else if(ac&&!muted){const r=ac.resume();if(r&&r.catch)r.catch(()=>{});}});
+  function saveOnHide(){if(!passage&&['play','bag','shop','chest','upgrade'].includes(state))saveRun();}
+  addEventListener('pagehide',saveOnHide);
+  addEventListener('blur',()=>{saveOnHide();keys={};clearHeld();if(state==='play'&&!paused)togglePause();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){saveOnHide();keys={};clearHeld();if(state==='play'&&!paused)togglePause();if(ac){const r=ac.suspend();if(r&&r.catch)r.catch(()=>{});}}else if(ac&&!muted){const r=ac.resume();if(r&&r.catch)r.catch(()=>{});}});
   ['pointerdown','touchend','click'].forEach(n=>document.addEventListener(n,unlockAudio,true));
   // 微信 / iOS：不许整页拖动回弹、双指缩放、长按弹菜单（面板本身可以滚动）
   document.addEventListener('touchmove',e=>{if(!(e.target&&e.target.closest&&e.target.closest('.veil')))e.preventDefault();},{passive:false});
@@ -774,26 +777,83 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
   {const mb=document.getElementById('map-btn');if(mb)mb.onclick=()=>{if(state==='map')closeMap();else openMap();};}
   document.getElementById('pause').onclick=togglePause;muteBtn.onclick=()=>setMuted(!muted);
   function togglePause(){if(state!=='play')return;paused=!paused;keys={};clearHeld();if(paused)showPause();else{panel.hidden=true;panelView='';rebinding=null;}}
-  function showPause(){panel.classList.remove('late');panelView='pause';const alts=[{label:'设置',fn:()=>renderSettings('pause')},{label:'回到开始界面',fn:()=>{saveRun();showMenu();}}];if(L.tutorial)alts.unshift({label:'进入第一关',fn:()=>{paused=false;finishTutorial();}});
+  function showPause(){panel.classList.remove('late');panelView='pause';const alts=[{label:'设置',fn:()=>renderSettings('pause')},{label:'回到开始界面',fn:()=>{saveRun();showMenu();}}];if(L.tutorial)alts.unshift({label:tutorialMenu?'结束练习':'进入第一关',fn:()=>{paused=false;finishTutorial();}});
     showPanel('余火未熄',L.tutorial?'这里是焚炉底层的教程，随时可以跳过。':'歇一会儿，再继续前行。','继续探索',()=>{paused=false;panel.hidden=true;panelView='';},alts);focusFirst();}
   // ---- 开始界面：继续旅程 / 新的旅程（选角色和周目）/ 教程 / 章节挑战 / 图鉴与传说 / 设置 ----
   const EMBLEM='<svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="43"/><path d="M31 59h34l-5-8V37a12 12 0 0 0-24 0v14zM43 64a5 5 0 0 0 10 0M48 19v6M21 48h-7m68 0h-7"/><path class="ember" d="M48 37c-7 8-5 16 0 19 6-3 7-11 0-19z"/></svg>';
-  function loadSave(){try{saveData=JSON.parse(localStorage.getItem('ember:save')||'null');}catch(e){saveData=null;}if(saveData&&!STAGES[saveData.stage])saveData=null;return saveData;}
-  function saveRun(){if(!L||!p||L.tutorial||state==='menu'||!entry)return;try{localStorage.setItem('ember:save',JSON.stringify({v:1,stage:stage,char:p.char,cycle:cycle,e:entry,run:{guided:!!run.guided,awakened:run.awakened||0,lessonMask:run.lessonMask||0,keeper:!!run.keeper,c2:!!run.chapter2,c3:!!run.chapter3,c4:!!run.chapter4,seen:run.seen||{},maps:run.maps||{},found:run.found||{},visited:run.visited||{},inkMet:!!run.inkMet,firstElite:!!run.firstElite}}));}catch(e){}}
-  function clearSave(){saveData=null;try{localStorage.removeItem('ember:save');}catch(e){}}
-  function showMenu(){panel.classList.remove('late');state='menu';paused=false;talk=null;talkBox.hidden=true;credits=null;cine=null;rebinding=null;hud.hidden=true;touch.hidden=true;hint.hidden=true;gainBox.hidden=true;notice.style.opacity=0;messageT=0;titleT=0;sceneA=sceneB='';keys={};clearHeld();renderMenu();}
+  // The shared historical keys belong to three different builds. Never write to them.
+  const slotKey=mode=>'ember:safe:'+mode, historical={journey:['ember:save'],challenge:['ember:challenge-save','ember:selected-save']};
+  const saveFormat='ember-main/safe-1';
+  let session=null,saveWarning='';
+  const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+  const count=n=>Number.isSafeInteger(n)&&n>=0;
+  const owns=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+  function journeySnapshot(){return {hp:p.hp,max:p.max,damage:p.damage,potions:p.potions,embers:embers,score:score,kills:kills,bag:Object.assign({},bag),relics:Object.assign({},relics),keep:Object.assign({},keepsakes),skills:Object.assign({},p.skills),soul:p.soul,plateHits:p.plateHits,leechKills:p.leechKills,shards:p.shards||0,found:Object.assign({},run.found||{}),maps:Object.assign({},run.maps||{})};}
+  function validEntry(e){
+    if(!object(e)||!['max','hp','damage','potions','embers','score','kills','soul','shards','plateHits','leechKills'].every(k=>count(e[k]))||!e.hp||e.hp>e.max||!e.damage)return false;
+    const dict=(d,f)=>object(d)&&Object.keys(d).every(k=>f(k,d[k]));
+    return dict(e.bag,(k,v)=>USES.includes(k)&&count(v))&&USES.every(k=>owns(e.bag,k))&&dict(e.skills,(k,v)=>['swift','reach','dash','vigor','spring','flame'].includes(k)&&count(v))&&dict(e.relics,(k,v)=>owns(ITEMS,k)&&ITEMS[k].kind==='relic'&&v===true)&&dict(e.keep,(k,v)=>owns(ITEMS,k)&&ITEMS[k].kind!=='relic'&&ITEMS[k].kind!=='use'&&v===true);
+  }
+  function validRun(r){if(!object(r))return false;
+    const roomKey=k=>/^s\d+$/.test(k)&&!!STAGES[Number(k.slice(1))];
+    const every=(d,f)=>object(d)&&Object.keys(d).every(k=>f(k,d[k]));
+    return ['guided','keeper','c2','c3','c4','inkMet','firstElite'].every(k=>typeof r[k]==='boolean')&&count(r.awakened)&&count(r.lessonMask)
+      &&every(r.seen,(k,a)=>roomKey(k)&&Array.isArray(a)&&a.length===Math.ceil(STAGES[Number(k.slice(1))].w/100)&&a.every(n=>n===0||n===1))
+      &&every(r.maps,(k,v)=>roomKey(k)&&v===true)&&every(r.found,(k,v)=>/^s\d+:\d+$/.test(k)&&v===true)&&every(r.visited,(k,v)=>/^\d+$/.test(k)&&!!STAGES[Number(k)]&&v===1);
+  }
+  function validSave(s,mode,native){if(!object(s)||!Number.isInteger(s.stage)||!STAGES[s.stage]||!owns(CHARS,s.char)||!count(s.cycle)||s.cycle>4||!validEntry(s.e)||!validRun(s.run))return false;
+    if(!native)return s.v===1&&!Object.keys(s).some(k=>!['v','stage','char','cycle','e','run'].includes(k));
+    return s.format===saveFormat&&s.mode===mode&&s.room===STAGES[s.stage].name&&(!s.boss||(STAGES[s.stage].arena&&s.boss.kind===STAGES[s.stage].bossKind&&s.boss.defeated===true&&typeof s.boss.rewarded==='boolean'));
+  }
+  function readSlot(mode){
+    const key=slotKey(mode);try{
+      const head=localStorage.getItem(key),old=historical[mode].map(k=>[k,localStorage.getItem(k)]),legacy=old.filter(pair=>pair[1]!==null);
+      const slot={mode,key,head,old,occupied:head!==null||legacy.length>0};
+      if(head===null&&legacy.length>1)return Object.assign(slot,{error:'发现两个版本的挑战存档，本版不会合并或覆盖。'});
+      const raw=head!==null?head:legacy.length?legacy[0][1]:null;
+      if(raw===null)return slot;let data;try{data=JSON.parse(raw);}catch(e){}
+      if(head!==null&&data&&data.format===saveFormat&&data.complete===true&&data.mode===mode&&Object.keys(data).length===3)return Object.assign(slot,{occupied:false});
+      if(!validSave(data,mode,head!==null))return Object.assign(slot,{error:data&&data.v===9?'v9 的首领阶段、奖励和地图记录不兼容，请用原版本继续；原档未动。':data&&data.v===2?'v2 的检查点及首领奖励不能可靠还原，请用原版本继续；原档未动。':'存档格式无法安全读取，原档未动。'});
+      slot.data=data;return slot;
+    }catch(e){return {mode,key,error:'浏览器存储不可用，无法安全读写存档。',unavailable:true};}
+  }
+  function loadSave(mode='journey'){return readSlot(mode).data||null;}
+  function warnSave(msg){saveWarning=msg;if(notice)say(msg,6);}
+  function openSession(slot,ready=false){session=Object.assign({},slot,{ready,first:true});saveWarning='';}
+  function backup(key,raw){if(raw===null)return;let i=0;
+    while(true){const name=key+':backup:'+i,old=localStorage.getItem(name);if(old===raw)return;if(old===null){localStorage.setItem(name,raw);if(localStorage.getItem(name)!==raw)throw Error();return;}i++;}
+  }
+  function writeSlot(record){const q=session;if(!q||!q.ready)return false;try{
+    if(localStorage.getItem(q.key)!==q.head||q.first&&q.old.some(pair=>localStorage.getItem(pair[0])!==pair[1])){session=null;warnSave('存档已在其他页面更改，本页已停止保存。');return false;}
+    if(q.first){if(q.replace)backup(q.key,q.head);q.old.forEach(pair=>backup(pair[0],pair[1]));}
+    const raw=JSON.stringify(record);localStorage.setItem(q.key,raw);q.head=raw;q.first=false;return true;
+  }catch(e){session=null;warnSave('未能写入存档或备份，本页已停止保存；原档仍保留。');return false;}}
+  function saveRun(){if(!session||!session.ready||!L||!p||L.tutorial||state==='menu'||!entry)return;
+    const b=L.arena&&enemies.find(q=>q.type==='boss'&&q.dead);
+    const record={format:saveFormat,mode:session.mode,room:L.name,stage,char:p.char,cycle,e:b?journeySnapshot():entry,run:{guided:!!run.guided,awakened:run.awakened||0,lessonMask:run.lessonMask||0,keeper:!!run.keeper,c2:!!run.chapter2,c3:!!run.chapter3,c4:!!run.chapter4,seen:run.seen||{},maps:run.maps||{},found:run.found||{},visited:run.visited||{},inkMet:!!run.inkMet,firstElite:!!run.firstElite}};
+    if(b)record.boss={kind:L.bossKind,defeated:true,rewarded:!!b.rewarded};
+    if(validSave(record,session.mode,true))writeSlot(record);else warnSave('本次状态不能安全保存，保留之前的存档。');
+  }
+  function clearSave(){if(session&&session.ready)writeSlot({format:saveFormat,mode:session.mode,complete:true});session=null;}
+  function confirmSlot(mode,start){const slot=readSlot(mode);if(slot.unavailable||slot.error&&slot.head!==null){showPanel('存档受到保护',slot.error,'返回',showMenu);return;}
+    const begin=()=>{openSession(slot);session.replace=slot.occupied;start();};
+    if(!slot.occupied){begin();return;}panelView='save-confirm';
+    showPanel(mode==='journey'?'开始新的旅程？':'替换挑战进度？',(slot.error?slot.error+'<br>':'')+(mode==='journey'?'进入第一关才会保存新的旅程。':'新挑战开始后只替换挑战进度。')+'旧记录会保留备份。','保留原档，返回',showMenu,[{label:'确认开始',fn:begin}]);focusFirst();
+  }
+  function showMenu(){session=null;passage=null;document.getElementById("scene-fade").hidden=true;panel.classList.remove('late');state='menu';paused=false;talk=null;talkBox.hidden=true;credits=null;cine=null;rebinding=null;hud.hidden=true;touch.hidden=true;hint.hidden=true;gainBox.hidden=true;notice.style.opacity=0;messageT=0;titleT=0;sceneA=sceneB='';keys={};clearHeld();renderMenu();}
   function focusFirst(){try{const b=panel.querySelector('button:not([disabled])');if(b&&!coarse())b.focus();}catch(e){}}
   function bindBack(){panel.querySelectorAll('[data-back]').forEach(b=>b.onclick=menuBack);}
   function menuBack(){rebinding=null;beep(420,.05,'sine');if(panelView==='settings'&&menuFrom==='pause'&&state==='play'){showPause();return;}if(state==='menu')renderMenu();}
-  function renderMenu(){panelView='menu';const s=loadSave(),sv=s?STAGES[s.stage]:null,items=[];
+  function renderMenu(){panelView='menu';const j=readSlot('journey'),c=readSlot('challenge'),s=j.data,sv=s?STAGES[s.stage]:null,items=[];
+    if(j.error)items.push(['info-j','旅程存档受到保护',j.error]);if(c.error)items.push(['info-c','挑战存档受到保护',c.error]);if(c.data)items.push(['resume-c','继续挑战',STAGES[c.data.stage].name]);
     if(sv)items.push(['continue','继续旅程',(sv.rest?sv.name:sv.n+' · '+sv.name)+' · '+(CHARS[s.char]||CHARS.lamp).name+(s.cycle?' · 第 '+(s.cycle+1)+' 周目':'')]);
     items.push(['new','新的旅程',clears?'选角色、选周目':'从灰烬里醒来'],['tutorial','教程','把操作再练一遍'],['chapters','关卡挑战','重玩已经解锁的关卡'],['codex','图鉴与传说','见过的敌人、得到的东西、读到的往事'],['settings','设置','声音、画面、对话速度、按键']);
-    panel.innerHTML='<div class="sheet title-screen menu"><div class="title-emblem" aria-hidden="true">'+EMBLEM+'</div><span class="chapter">一场为归途而响的钟声</span><h1>余烬地牢</h1><p class="english">EMBER VAULT</p><div class="menu-list">'+items.map(it=>'<button class="menu-item" data-menu="'+it[0]+'"><b>'+it[1]+'</b><small>'+it[2]+'</small></button>').join('')+'</div><p class="footnote">'+(clears?'已通关 '+clears+' 次 · ':'')+'最高 '+best+' 分 · 原创横版动作游戏 · v'+VERSION+'</p></div>';
+    panel.innerHTML='<div class="sheet title-screen menu"><div class="title-emblem" aria-hidden="true">'+EMBLEM+'</div><span class="chapter">一场为归途而响的钟声</span><h1>余烬地牢</h1><p class="english">EMBER VAULT</p><div class="menu-list">'+items.map(it=>'<button class="menu-item" data-menu="'+it[0]+'"><b>'+it[1]+'</b><small>'+it[2]+'</small></button>').join('')+'</div><p class="footnote">'+(saveWarning?saveWarning+' · ':'')+(clears?'已通关 '+clears+' 次 · ':'')+'最高 '+best+' 分 · 原创横版动作游戏 · v'+VERSION+'</p></div>';
     panel.hidden=false;panel.querySelectorAll('[data-menu]').forEach(b=>b.onclick=()=>menuPick(b.dataset.menu));focusFirst();}
-  function menuPick(id){unlockAudio();beep(620,.05,'sine');if(id==='continue')continueRun();else if(id==='new'){if(clears>0)renderChars();else startJourney('lamp',0);}else if(id==='tutorial')startTutorial(true);else if(id==='chapters')renderChapters();else if(id==='codex'){panelView='codex';bagTab='dex';renderBag(true);}else if(id==='settings')renderSettings('menu');}
-  function continueRun(){const s=loadSave();if(!s)return;cycle=s.cycle||0;reset(true,s.char);const e=s.e;Object.assign(p,{max:e.max,hp:e.hp,damage:e.damage,potions:e.potions,soul:e.soul||0,shards:e.shards||0,plateHits:e.plateHits||0,leechKills:e.leechKills||0,skills:Object.assign({},p.skills,e.skills)});embers=e.embers;score=e.score;kills=e.kills;bag=Object.assign({bomb:0,knife:0,frost:0},e.bag);relics=Object.assign({},e.relics);keepsakes=Object.assign({},e.keep);
-    if(s.run){run.guided=!!s.run.guided;run.awakened=s.run.awakened||0;run.lessonMask=s.run.lessonMask||0;['seen','maps','found','visited'].forEach(k=>{if(s.run[k])run[k]=s.run[k];});run.inkMet=!!s.run.inkMet;run.firstElite=!!s.run.firstElite;run.keeper=s.run.keeper;['2','3','4'].forEach(n=>{if(s.run['c'+n])run['chapter'+n]=true;});}introSeen=true;loadStage(s.stage);say('继续上次的旅程 · '+(L.rest?L.name:L.n+' · '+L.name),3);}
-  function startJourney(ch,cyc){if(!clears){ch='lamp';cyc=0;}cycle=cyc||0;clearSave();reset(true,ch);try{localStorage.setItem('ember:char',p.char);}catch(e){}introSeen=true;startTalk(TALK.prologue,()=>{note('lore','prologue');scenePass(enterAfterPrologue);});}
+  function menuPick(id){unlockAudio();beep(620,.05,'sine');if(id==='info-j'||id==='info-c'){const slot=readSlot(id==='info-j'?'journey':'challenge');showPanel('存档受到保护',slot.error||'原档未动。','返回',showMenu);}else if(id==='resume-c')continueRun('challenge');else if(id==='continue')continueRun();else if(id==='new'){if(clears>0)renderChars();else startJourney('lamp',0);}else if(id==='tutorial')startTutorial(true);else if(id==='chapters')renderChapters();else if(id==='codex'){panelView='codex';bagTab='dex';renderBag(true);}else if(id==='settings')renderSettings('menu');}
+  function continueRun(mode='journey'){const slot=readSlot(mode),s=slot.data;if(!s){warnSave(slot.error||'没有可继续的存档。');return;}openSession(slot);cycle=s.cycle||0;reset(true,s.char);const e=s.e;Object.assign(p,{max:e.max,hp:e.hp,damage:e.damage,potions:e.potions,soul:e.soul||0,shards:e.shards||0,plateHits:e.plateHits||0,leechKills:e.leechKills||0,skills:Object.assign({},p.skills,e.skills)});embers=e.embers;score=e.score;kills=e.kills;bag=Object.assign({bomb:0,knife:0,frost:0},e.bag);relics=Object.assign({},e.relics);keepsakes=Object.assign({},e.keep);
+    if(s.run){run.guided=!!s.run.guided;run.awakened=s.run.awakened||0;run.lessonMask=s.run.lessonMask||0;['seen','maps','found','visited'].forEach(k=>{if(s.run[k])run[k]=s.run[k];});run.inkMet=!!s.run.inkMet;run.firstElite=!!s.run.firstElite;run.keeper=s.run.keeper;['2','3','4'].forEach(n=>{if(s.run['c'+n])run['chapter'+n]=true;});}introSeen=true;loadStage(s.stage,true);if(s.boss){const b=enemies.find(q=>q.type==='boss');b.hp=0;b.dead=true;b.dieT=0;b.rewarded=s.boss.rewarded;sealK=0;if(!b.rewarded)awardBoss(b);}session.ready=true;if(s.boss&&!s.boss.rewarded)saveRun();say('继续上次的旅程 · '+(L.rest?L.name:L.n+' · '+L.name),3);}
+  function startJourney(ch,cyc){confirmSlot('journey',()=>{if(!clears){ch='lamp';cyc=0;}cycle=cyc||0;reset(true,ch);try{localStorage.setItem('ember:char',p.char);}catch(e){}introSeen=true;startTalk(TALK.prologue,()=>{note('lore','prologue');scenePass(enterAfterPrologue);});});}
   function renderChapters(){
     panelView='chapters';
     const maps=STAGES.filter(room=>!room.arena&&!room.rest);
@@ -804,8 +864,8 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
     panel.innerHTML='<div class="sheet menu-sub"><h1>五关挑战</h1><div class="menu-list">'+choices+'</div><button class="secondary" data-back>返回</button></div>';
     panel.hidden=false;
     panel.querySelectorAll('[data-level]').forEach(button=>button.onclick=()=>{
-      const room=maps[Number(button.dataset.level)];unlockAudio();cycle=0;clearSave();startChapter(room.chapter);
-      if(L!==room){if(talk)skipTalk();loadStage(STAGES.indexOf(room));}
+      const room=maps[Number(button.dataset.level)];confirmSlot('challenge',()=>{unlockAudio();cycle=0;startChapter(room.chapter);
+      if(L!==room){if(talk)skipTalk();loadStage(STAGES.indexOf(room));}session.ready=true;saveRun();});
     });
     bindBack();focusFirst();
   }
@@ -1147,10 +1207,10 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
   function finish(win){if(!win){deathT=0;deathX=p.x+p.w/2;deathY=p.y+p.h/2;for(let i=0;i<34;i++){const a=Math.random()*TAU,v=60+Math.random()*260;emit_particles(deathX,deathY,Math.cos(a)*v,Math.sin(a)*v-90,.8+Math.random()*1.2,2,i%3?'#eef6fa':'#9ff3e0',2+Math.random()*3,i%3?.6:-.3,i%3===0,undefined,undefined,undefined);}shake=12;flashT=.3;beep(220,.5,'sine',.04);beep(110,.9,'triangle',.04);panel.classList.add('late');}state=win?'win':'dead';paused=false;touch.hidden=true;chestBtn.hidden=true;score+=win?200:0;best=Math.max(best,score);try{localStorage.setItem('ember:best',String(best));}catch(e){}
     // 通关：三声钟响、满城魂火升起 → 插画上自动播完结局旁白 → 片尾字幕 → 结算（解锁角色、开启下一周目）
     if(win){note('lore','ending');gain('chain',1,true);hud.hidden=true;keys={};clearHeld();cine={k:'bell',t:0,n:0,dur:3.8,dawn:0,after:()=>startTalk(TALK.ending,startCredits,true,{auto:true,delay:.4})};state='cine';}
-    else{const menu={label:'回到开始界面',fn:showMenu},first={label:'从第一层重新开始',fn:()=>reset(false)};
+    else{const menu={label:'回到开始界面',fn:showMenu},first={label:'从第一层重新开始',fn:()=>startJourney(p.char,cycle)};
       if(checkpoint)showPanel('余火将息','钟火还亮着。<br>回到篝火旁，再与'+(BOSSES[L.bossKind]?BOSSES[L.bossKind].name:'首领')+'一战。','从钟火再战',respawn,[{label:'从本层开头再来',fn:retryStage},first,menu]);
       else if(stage>0)showPanel('余火将息','倒在了'+L.name+'。<br>带着进门时的状态，从这一层重新来过？','从本层再来',retryStage,[first,menu]);
-      else showPanel('余火将息','这次旅途暂时结束。<br>翻滚能穿过攻击，宝箱能让下一场战斗轻松一些。','重新出发',()=>reset(false),[menu]);focusFirst();}
+      else showPanel('余火将息','这次旅途暂时结束。<br>翻滚能穿过攻击，宝箱能让下一场战斗轻松一些。','重新出发',()=>startJourney(p.char,cycle),[menu]);focusFirst();}
     beep(win?650:110,.5);}
   // 片尾字幕：黎明的插画上，名字一行行往上走；按任意键 / 点一下跳过
   const CREDITS=[['余烬地牢','title'],['EMBER VAULT','en'],['',''],['— 引灯的人 —','h'],['小引灯人　钟锤学徒　拾灯弓手',''],['',''],['— 路上遇见的 —','h'],['守钟人　烛叟　阿苓',''],['',''],['— 守着门的 —','h'],['守锁兽 · 铜壳',''],['溺灯 · 腐潮母巢',''],['无名旗手 · 归骨',''],['沉钟典狱长',''],['',''],['— 走过的路 —','h'],['焚炉底层　沉钟监牢　腐水下水道',''],['落日城墙　骸骨墓窟　沉钟之巅',''],['',''],['画面、关卡与对白','h'],['原创绘制与编写',''],['— 音乐 —','h'],['区域旋律与音效 · 程序合成',''],['最终战 · Epic Boss Battle',''],['Juhani Junkala / SubspaceAudio · CC0',''],['',''],['',''],['谢谢你，把每一盏火都送回了家。','end']];
@@ -1196,6 +1256,7 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
   function hitEnemy(e,dmg,dir,heavy,hx,hy,ang,soft){const boss=e.type==='boss';if(boss&&((L.arena&&!flags.boss)||e.under>.5))return;dmg=Math.max(1,Math.round(dmg));e.hp=Math.max(0,e.hp-dmg);e.flash=.1;e.hitT=.2;e.hitDir=dir;if(dir)e.kb=dir*(boss?60:e.elite?120:e.type==='shield'?90:heavy?280:180);
     if(e.type==='flyer'){if(e.fly==='dive'){e.fly='rise';e.cd=1.2;}e.wind=0;}if(e.type==='caster'&&e.wind>0&&heavy)e.wind=0;if(e.type==='dummy')e.hp=Math.max(1,e.hp);
     hitFx(hx,hy,e,heavy,ang,soft);if(settings.nums)pop(e.x+e.w/2,e.y-8,String(Math.round(dmg)),heavy?'#ffd08a':'#efe2c8',heavy);if(e.hp<=0&&!e.dead)killEnemy(e);}
+  function awardBoss(e){if(e.rewarded)return;e.rewarded=true;const k=L.bossKind,story=BOSSES[k];if(k!=='warden'){gain(story.drop);loot.push({id:story.drop,x:e.x+e.w/2,y:e.y+e.h/2,vx:0,vy:-260,t:0});}gainShard(e.x+e.w/2,e.y+e.h/2);}
   function killEnemy(e){const boss=e.type==='boss',el=e.elite,g=boss?120:el?80:e.type==='shield'||e.type==='caster'?35:25;e.dead=true;e.dieT=.45;e.frozen=0;e.daze=0;kills++;score+=g;embers+=Math.round(g*L.hpK*(relics.magnet?1.3:1)*(1+.25*cycle));note('kills',boss?(L.bossKind||'warden'):el?'elite':e.type);
     if(relics.salvager&&kills%4===0){gain('bomb',1,true);popArt('bomb','+1',p.x+13,p.y-34);}
     if(!boss&&relics.hunt){p.soul=Math.min(3,p.soul+1);hudKey='';}if(!boss&&(el||e.type==='shield'||e.type==='caster'||e.type==='bomber'))maybeBlueprint(e);
@@ -1203,7 +1264,7 @@ root.EmberCore={ObjectPool,InputQueue,HierarchicalFSM,HeroFSM,Physics,sweepAABB,
     if(!boss)killFx(e);burst(e.x,e.y,'#7ec8be',boss?8:20);ember(e.x+e.w/2,e.y+e.h/2,boss?12:10,'#ffb35c');for(let i=0;i<(boss?16:el?12:6);i++)orbs.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:(Math.random()-.5)*280,vy:-60-Math.random()*220,t:0});
     // 首领：先放 3 秒的倒下过场（慢动作、裂光、魂火飞散、炸开），再自动讲完倒下的对白
     if(boss){e.dieT=9;waves=[];shots=[];shotsPool.clear();hazards=[];e.under=0;e.lift=0;e.surfacing=false;if(L.chapter<4)unlockChapter(L.chapter+1);const k=L.bossKind||'warden',story=BOSSES[k];bossCue('victory');bossCardT=0;hitstop=0;flashT=.25;keys={};clearHeld();hud.hidden=true;touch.hidden=true;messageT=0;notice.style.opacity=0;
-      cine={k:'boss',e:e,kind:k,t:0,dur:3.1,slow:.8,boom:false,after:()=>{note('lore',k);touch.hidden=!coarse();startTalk(story.down,()=>{if(k!=='warden'){gain(story.drop);loot.push({id:story.drop,x:e.x+e.w/2,y:e.y+e.h/2,vx:0,vy:-260,t:0});}gainShard(e.x+e.w/2,e.y+e.h/2);say(k==='warden'?'钟舌已经松开 · 往右走，去敲响沉钟':'铁闸升起了 · 继续向右',4);},false,{auto:true,delay:.25});}};state='cine';}}
+      cine={k:'boss',e:e,kind:k,t:0,dur:3.1,slow:.8,boom:false,after:()=>{note('lore',k);touch.hidden=!coarse();startTalk(story.down,()=>{awardBoss(e);saveRun();say(k==='warden'?'钟舌已经松开 · 往右走，去敲响沉钟':'铁闸升起了 · 继续向右',4);},false,{auto:true,delay:.25});}};state='cine';saveRun();}}
   function hitFx(x,y,e,heavy,ang,soft){const a=ang!=null?ang:p.slash==='up'?-Math.PI/2:p.slash==='down'?Math.PI/2:p.atkFace>0?0:Math.PI,tilt=ang!=null?(Math.random()-.5)*.6:p.slash==='side'?(p.combo===2?.45:-.45)*p.atkFace:(Math.random()-.5)*.5,bone=e.type==='archer'||e.type==='caster';
     if(soft){fx.push({k:'star',x:x,y:y,a:Math.random()*TAU,life:.1,max:.1,r:16});burst(x,y,'#9ff3e0',4);beep(700,.04,'triangle',.02);return;}
     fx.push({k:'cut',x:x,y:y,a:a+tilt,life:.17,max:.17,len:heavy?130:92});fx.push({k:'star',x:x,y:y,a:Math.random()*TAU,life:.11,max:.11,r:heavy?34:22});if(heavy)fx.push({k:'ring',x:x,y:y,life:.22,max:.22,r:44});
