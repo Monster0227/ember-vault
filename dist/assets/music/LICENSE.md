@@ -1,105 +1,53 @@
-# 外部音乐来源
+# 《渡灯谣》与《两下灯影》游戏配乐
 
-本目录只收录已在来源页核验为 CC0 的循环曲。音效与未列出的程序曲仍由游戏现场合成。典狱长第二阶段、其他首领战、开打前的arena心跳鼓点与结局曲继续使用合成乐，避免与录音叠床。
+以下 22 段器乐为《余烬地牢》编曲和合成，随游戏提供。旋律、弦乐、木管、拨弦、鼓声与房间回响均由乐谱和合成器渲染。本清单仅涵盖当前包中的 22 首录音和所附乐谱。项目署名沿用 Monster0227，音乐资料与代码来源列在[素材记录](../../../CREDITS.md)。
 
-## epic-boss.mp3
+本包供项目接收方在本地随游戏播放、重制和验收。配乐及其源文件的权利由各自权利人保留。未附独立再发行、提取后使用、公开直播、实况视频或商业授权。涉及这些用途时，先核对项目已有协议。详见[项目权利与使用说明](../../../LICENSE)。
 
-- 文件：`epic-boss.mp3`
-- 曲名：Epic Boss Battle (Seamlessly Looping)
-- 作者：Juhani Junkala / SubspaceAudio
-- 来源：https://opengameart.org/content/boss-battle-music
-- 源文件：https://opengameart.org/sites/default/files/Juhani%20Junkala%20-%20Epic%20Boss%20Battle%20%5BSeamlessly%20Looping%5D.wav
-- 许可：CC0 1.0，https://creativecommons.org/publicdomain/zero/1.0/
-- 核验日期：2026-11-02。来源页明确标注 CC0 和无缝循环。本轮未改动该文件。
-- 处理：完整 WAV 转为 44.1 kHz、112 kbps MP3，未裁剪；21,773,152 字节压缩至 1,729,290 字节。
-- 使用：典狱长战斗第一阶段循环播放；半血进入 `warden2` 后平滑淡出，改由更快的第二段合成曲接上。
+| 场景 | 曲目 | 文件 |
+|---|---|---|
+| 主页 | 两下灯影 | menu.mp3 |
+| 序幕 · 石桥灯坊 | 河湾晚钟 | quay-bell.mp3 |
+| 序幕 · 桥上的孩子 | 两下灯影的应答 | quay-procession.mp3 |
+| 序幕 · 钟舌上锁 | 锁链的影 | quay-warden.mp3 |
+| 序幕 · 焚炉、灰道与苏醒 | 灰下的回音 | quay-furnace.mp3 |
+| 焚炉教学、跑酷 | 灰里的早晨、越过风口 | furnace.mp3 |
+| 沉钟监牢 | 钥匙夜巡 | prison.mp3 |
+| 腐水下水道 | 木桨分水 | sewers.mp3 |
+| 落日城墙 | 垛口来风 | ramparts.mp3 |
+| 骸骨墓窟 | 石龛长明 | ossuary.mp3 |
+| 沉钟之巅 | 五拍登楼 | tower.mp3 |
+| 篝火驿站 | 温着的汤 | rest.mp3 |
+| 首领入场 | 门后的呼吸 | arena.mp3 |
+| 守锁兽 | 铜锁与回锤 | lock.mp3、lock2.mp3 |
+| 溺灯 | 水底合唱 | brood.mp3、brood2.mp3 |
+| 无名旗手 | 风中的断旗 | standard.mp3、standard2.mp3 |
+| 沉钟典狱长 | 放开钟舌 | epic-boss.mp3、warden2.mp3 |
+| 结尾与字幕 | 还有一盏 | ending.mp3 |
 
-MP3 解码后的循环接缝表现仍取决于浏览器；原曲本身标注为无缝循环。
 
-## prison.mp3
+所有配乐为 24 kHz 双声道 MP3。游戏直接播放打包好的音乐，不需要联网或安装音频工具。
 
-- 文件：`prison.mp3`
-- 曲名：Great Labyrinth (Orchestral dungeon music)
-- 作者：MintoDog
-- 来源：https://opengameart.org/content/great-labyrinthorchestral-dungeon-music
-- 源文件：https://opengameart.org/sites/default/files/great_labyrinth_bpm160_0.ogg
-- 许可：CC0。2026-11-17 在来源页核验，页面标题为 “Great Labyrinth(Orchestral dungeon music)”，License(s) 标注 CC0，并写明 This music is loopable.
-- 处理：完整 OGG（3,927,574 字节，约 2:13）转为 44.1 kHz 立体声、112 kbps MP3（1,859,334 字节），loudnorm 目标 -21 LUFS（实测约 -21.4 LUFS），未裁剪。
-- 使用：沉钟监牢（`prison`）探索床。
+## 灯火组曲
 
-## sewers.mp3
+本版保留旧旋律的主题，加入独立谱写的转调乐段、问答乐句和尾声。监牢从 G 小调转到降 B 大调，末段用 G 多利亚调式。城墙由六拍芦管换成四拍圆号。钟楼在钟琴声中穿插拨弦，第二段由木管应答。片尾从河湾晚钟的动机写到破晓，约 88 秒。
 
-- 文件：`sewers.mp3`
-- 曲名：Whispers in the Fog
-- 作者：Ruhinre
-- 来源：https://opengameart.org/content/whispers-in-the-fog
-- 源文件：https://opengameart.org/sites/default/files/whispers_in_the_fog.ogg
-- 许可：CC0。2026-11-17 在来源页核验，页面标题为 “Whispers in the Fog”，License(s) 标注 CC0，并写明 short, seamless dungeon crawler loop。
-- 处理：完整 OGG（204,349 字节，约 0:15）转为 44.1 kHz 立体声、112 kbps MP3（215,814 字节），loudnorm 目标 -21 LUFS（实测约 -21.5 LUFS），未裁剪。
-- 使用：腐水下水道（`sewers`）探索床。
+篝火驿站分别从 0、20、42.326 和 62.326 秒开始。跑酷从焚炉曲的 34.947 秒进入《越过风口》，后两段共 32 小节，组合六拍与四拍。上次播放位置只在本次页面内保留。替换这些曲子时，请同时更新游戏脚本的入口时间。
 
-## ramparts.mp3
+全曲按乐句保留强弱起伏，用 FFmpeg 的 EBU R128 测量整体响度后统一调整增益。随包 22 首曲目总时长约 21 分 14 秒，每首整体响度在 -24.6 至 -22.1 LUFS 之间，最高真峰值为 -8.6 dBTP。
 
-- 文件：`ramparts.mp3`
-- 曲名：Winter Wind
-- 作者：wipics
-- 来源：https://opengameart.org/content/winter-wind
-- 源文件：https://opengameart.org/sites/default/files/winter-wind_0.mp3
-- 许可：CC0。2026-11-17 在来源页核验，页面标题为 “Winter Wind”，License(s) 标注 CC0，预览说明为 Winter Wind Loop，并写明 Public Domain。
-- 处理：完整 MP3（1,967,042 字节，约 1:22）重编码为 44.1 kHz 立体声、112 kbps MP3（1,146,107 字节），loudnorm 目标 -21 LUFS（实测约 -21.4 LUFS），未裁剪。
-- 使用：落日城墙（`ramparts`）探索床。
+## 重建配乐
 
-## ossuary.mp3
+编辑和重建配乐需要 Python 3、NumPy 和带有 libmp3lame、ebur128 的 FFmpeg。可让 FFmpeg 位于 PATH 中，或把环境变量 FFMPEG 设为该可执行文件的完整路径。可设置 EMBER_MUSIC_OUT 将文件写到另一个目录。
 
-- 文件：`ossuary.mp3`
-- 曲名：Dark Shrine Loop
-- 作者：qubodup（remix of yd 的 “Shrine”）
-- 来源：https://opengameart.org/content/dark-shrine-loop
-- 源文件：https://opengameart.org/sites/default/files/qubodup-yd-DarkShrineLoop-OpenGameArt.ogg
-- 许可：CC0。2026-11-17 在来源页核验，页面标题为 “Dark Shrine Loop”，License(s) 标注 CC0。
-- 处理：完整 OGG（678,630 字节，约 0:57）转为 44.1 kHz 立体声、112 kbps MP3（792,912 字节），loudnorm 目标 -21 LUFS（实测约 -21.5 LUFS），未裁剪。
-- 使用：骸骨墓窟（`ossuary`）探索床。
+在项目根目录运行以下命令，省略曲名可重建全套音乐。
 
-## tower.mp3
+```sh
+python -m pip install -r tools/requirements.txt
+python tools/compose_quay_score.py --list
+python tools/compose_quay_score.py --check
+python tools/compose_quay_score.py --out work/music prison sewers ramparts ossuary tower
+```
 
-- 文件：`tower.mp3`
-- 曲名：Space Dungeon
-- 作者：MintoDog
-- 来源：https://opengameart.org/content/space-dungeon
-- 源文件：https://opengameart.org/sites/default/files/space_dungeon_bpm100_0.ogg
-- 许可：CC0。2026-11-17 在来源页核验，页面标题为 “Space Dungeon”，License(s) 标注 CC0，并写明 This music is loopable。
-- 处理：完整 OGG（6,008,518 字节，约 1:55）转为 44.1 kHz 立体声、112 kbps MP3（1,613,574 字节），loudnorm 目标 -21 LUFS（实测约 -21.4 LUFS），未裁剪。
-- 使用：沉钟之巅（`tower`）探索床。
-
-## menu.mp3
-
-- 文件：`menu.mp3`
-- 曲名：Cathedral in the forest (ambient loop)
-- 作者：congusbongus
-- 来源：https://opengameart.org/content/cathedral-in-the-forest-ambient-loop
-- 源文件：https://opengameart.org/sites/default/files/forest_2.ogg
-- 许可：CC0。2026-11-17 在来源页核验，页面标题为 “Cathedral in the forest (ambient loop)”，License(s) 标注 CC0，并写明 Seamless ambient loop。
-- 处理：完整 OGG（2,947,211 字节，约 2:17）转为 44.1 kHz 立体声、112 kbps MP3（1,918,580 字节），loudnorm 目标 -21 LUFS（实测约 -21.4 LUFS），未裁剪。
-- 使用：开始界面（`menu`）。
-
-## rest.mp3
-
-- 文件：`rest.mp3`
-- 曲名：relax_background1
-- 作者：joaquinton
-- 来源：https://opengameart.org/content/relaxbackground1
-- 源文件：https://opengameart.org/sites/default/files/relax_background1.ogg
-- 许可：CC0。2026-11-17 在来源页核验，页面标题为 “relax_background1”，License(s) 标注 CC0，说明可用于 menu / town / shop 的循环背景。
-- 处理：完整 OGG（1,754,942 字节，约 1:03）转为 44.1 kHz 立体声、112 kbps MP3（878,489 字节），loudnorm 目标 -21 LUFS（实测约 -21.5 LUFS），未裁剪。
-- 使用：篝火驿站（`rest`）。
-
-## furnace.mp3
-
-- 文件：`furnace.mp3`
-- 曲名：Factory ambiance
-- 作者：yd
-- 来源：https://opengameart.org/content/factory-ambiance
-- 源文件：https://opengameart.org/sites/default/files/Factory.ogg
-- 许可：CC0。2026-11-17 在来源页核验，页面标题为 “Factory ambiance”，License(s) 标注 CC0。作者在评论中确认可使用 CC0。
-- 处理：完整 OGG（2,485,366 字节，约 2:03）转为 44.1 kHz 立体声、112 kbps MP3（1,722,923 字节），loudnorm 目标 -21 LUFS（实测约 -21.4 LUFS），未裁剪。
-- 使用：焚炉底层教程（`furnace`）。
+基础旋律保存在 compose_quay_score.py 和各地区的 score_*.py 中。score_lantern_variations.py 包含新版配器、转调乐段、跑酷乐谱和混音实现。
+不指定输出目录时将更新游戏内的 MP3。建议先渲染到独立目录检查。每一首曲目编码完成后才会替换目标文件，更新游戏内曲目后运行 `npm run build` 同步离线清单和单文件。

@@ -1,0 +1,27 @@
+{
+  "name": "ember-vault",
+  "version": "6.3.0",
+  "private": true,
+  "description": "余烬地牢 · 横版动作与探索游戏",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node tools/serve-local.cjs",
+    "build": "node tools/pack-offline.cjs",
+    "test": "node tools/test-all.cjs",
+    "test:cycles": "node tools/test-all.cjs --all-cycles",
+    "test:browser": "node tools/test-browsers.cjs",
+    "test:matrix": "node tools/check-matrix.cjs",
+    "sync:engine": "node tools/integrate-engine.cjs",
+    "prebuild": "npm run sync:engine",
+    "checksums": "node tools/update-checksums.cjs",
+    "verify": "node tools/update-checksums.cjs --verify",
+    "release": "node tools/release.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1"
+  },
+  "author": "Monster0227",
+  "license": "UNLICENSED"
+}

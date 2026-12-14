@@ -1,0 +1,27 @@
+// Included only in the temporary test build. Never served or packed for players.
+window.EmberGame={
+  get chamber(){const r=secretRoom;return r?{name:r.plan.name,done:r.done,total:r.order.length,falls:r.fall,prize:r.door.claimed,x:vaultX(r.body),feet:vaultY(r.body),vy:r.body.vy,vx:r.body.vx,on:r.body.on?.i??-1,tiles:r.tiles.map(a=>({x:a.x,y:a.y,w:a.w,off:a.off}))}:null},
+  get courier(){return relay?{seals:relay.count,falls:relay.falls,time:relay.seconds,leg:relay.leg,stop:relay.stop.x}:null;},
+  get state(){return state;},
+  get player(){return p;},
+  get enemies(){return enemies;},
+  get chests(){return chests;},
+  get traps(){return traps;},
+  get score(){return score;},
+  get paused(){return paused;},
+  get checkpoint(){return checkpoint;},
+  get waves(){return waves;},
+  get lowFx(){return lowFx;},
+  get cam(){return cam;},
+  get stage(){return stage;},
+  get stageName(){return L.name;},
+  get embers(){return embers;},
+  set embers(v){embers=v;},
+  get selection(){return sel;},get flying(){return thrown.length;},get itemCast(){return fx.some(x=>x.k==='itemCast');},checkHurt(){hurt(1,p.x+20,false,'test');},
+  get bag(){return bag;},
+  get relics(){return relics;},
+  get codex(){return codex;},
+  get talking(){return !!talk;},
+  get music(){return musicMode;},
+  talkNext:talkNext,goto:loadStage,start:reset,respawn:respawn,version:VERSION
+};

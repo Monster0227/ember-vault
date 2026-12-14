@@ -1,11 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4cc9f0"/>
-      <stop offset="1" stop-color="#7b5cff"/>
-    </linearGradient>
-  </defs>
-  <rect width="256" height="256" rx="56" fill="#1a2150"/>
-  <circle cx="128" cy="128" r="90" fill="none" stroke="#ffd166" stroke-width="12"/>
-  <circle cx="128" cy="128" r="56" fill="url(#g)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+ <defs>
+  <radialGradient id="night" cy=".36" r=".73"><stop stop-color="#26505a"/><stop offset=".67" stop-color="#101e2d"/><stop offset="1" stop-color="#0b121e"/></radialGradient>
+  <linearGradient id="brass" x1=".25" y1=".02" x2=".72" y2=".97"><stop stop-color="#ffebbe"/><stop offset=".46" stop-color="#e8bf79"/><stop offset=".72" stop-color="#c58945"/><stop offset="1" stop-color="#ffe5aa"/></linearGradient>
+  <linearGradient id="fire" x2=".15" y2="1"><stop stop-color="#efffef"/><stop offset=".6" stop-color="#97f1e1"/><stop offset="1" stop-color="#55bbb8"/></linearGradient>
+  <radialGradient id="light"><stop stop-color="#a9ffec" stop-opacity=".54"/><stop offset="1" stop-color="#65eee6" stop-opacity="0"/></radialGradient>
+  <path id="spark" d="M0 -22 5 -6 16 0 5 6 0 22 -5 6 -16 0 -5 -6Z"/>
+ </defs>
+ <path fill="url(#night)" d="M0 0h512v512H0z"/>
+ <g fill="none"><circle cx="256" cy="256" r="214" stroke="#9a774a" stroke-width="2"/><circle cx="256" cy="256" r="191" stroke="#bea170" stroke-width="4" stroke-dasharray="242 58" transform="rotate(9 256 256)"/><circle cx="256" cy="256" r="205" stroke="#85b9ac" stroke-width="8" stroke-dasharray="2 14.1" opacity=".62"/></g>
+ <g fill="url(#brass)">
+  <path fill-rule="evenodd" d="M256 76a34 34 0 1 1 0 68 34 34 0 1 1 0-68Zm0 14a20 20 0 1 0 0 40 20 20 0 1 0 0-40Z"/>
+  <path d="M115 326q32-17 34-65l4-40q8-100 103-103t103 103l4 40q2 48 34 65v21H115Zm57-14h168q-11-22-13-61l-4-35q-7-66-67-66t-67 66l-4 35q-2 39-13 61Z" fill-rule="evenodd"/>
+  <path d="M118 357h276l-14 15H132Zm100 25h76c-7 42-69 42-76 0Z"/>
+ </g>
+ <circle cx="256" cy="256" r="92" fill="url(#light)"/>
+ <path d="M257 176c12 36-17 50 9 70 14-14 17-23 15-33 52 59 7 92-25 92-36 0-58-33-43-64 6 11 10 14 15 15-6-32 30-49 29-80Z" fill="url(#fire)"/>
+ <path d="M256 249q-30 40 0 49 30-9 0-49" fill="#fff6d0"/>
+ <g fill="#ffe1a2"><use href="#spark" x="109" y="232"/><use href="#spark" x="403" y="232"/><use href="#spark" transform="translate(257 444) scale(.52)"/></g>
 </svg>
